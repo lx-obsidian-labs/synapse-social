@@ -100,7 +100,7 @@ export function AIPage() {
                 <div className="mt-0.5 text-[10px] text-slate-500">Reasoning workspace · Human-controlled execution</div>
               </div>
             </div>
-            <div className="flex items-center gap-1.5 text-[10px] text-slate-500"><LockKeyhole size={12}/> Private session</div>
+            <div className="flex items-center gap-1.5 text-[10px] text-slate-500"><Lock size={12}/> Private session</div>
           </div>
 
           <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-7 lg:px-10">
@@ -148,7 +148,7 @@ export function AIPage() {
           <div className="border-b border-white/[.06] px-5 py-4">
             <div className="flex items-center justify-between">
               <div className="text-[10px] font-semibold uppercase tracking-[.18em] text-slate-400">Workspace signals</div>
-              <button title="About workspace signals" className="text-slate-600 hover:text-slate-300"><CircleHelp size={14}/></button>
+              <button title="About workspace signals" className="text-slate-600 hover:text-slate-300"><HelpCircle size={14}/></button>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2">
               <div className="rounded-xl border border-white/[.07] bg-[#11151F] p-3">
