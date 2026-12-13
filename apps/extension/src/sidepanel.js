@@ -2337,7 +2337,7 @@ const SETTINGS_MODELS = [
   'thinkingmachines/inkling-2-mini',
   'nvidia/nemotron-3.5-bolt-e4b',
   'nvidia/nemotron-3.5-lightning-30b-a3b',
-  'nvidia/nemotron-3-nano-30b-a3b',
+  'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning',
   'nvidia/nemotron-3-ultra-550b-a55b',
   'nvidia/nemotron-3.5-super-vl-120b-a12b',
 ]
