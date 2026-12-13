@@ -393,7 +393,7 @@ async function autoRecover(tool, error, historyMessages, rawContent) {
 
 function parseAction(text) {
   return SynapseOrchestrator.parseAction(text)
-
+}
 
 // --- Self-learning memory (persists across usages in chrome.storage.local) ---
 const MEMORY_KEY = 'synapse_memory_v1'
