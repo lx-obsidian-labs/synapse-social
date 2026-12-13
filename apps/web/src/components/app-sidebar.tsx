@@ -1,6 +1,6 @@
 "use client"
 
-import { Home, PenSquare, MessageSquare, BarChart3, Bot, Settings, PanelLeftClose, PanelLeft, ExternalLink, Network, Workflow } from "lucide-react"
+import { Home, PenSquare, MessageSquare, BarChart3, Bot, Settings, PanelLeftClose, PanelLeft, ExternalLink, Network, Workflow, Sparkles } from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
@@ -18,7 +18,8 @@ const navItems: { id: PageId; label: string; icon: React.ReactNode }[] = [
   { id: "create", label: "Content Studio", icon: <PenSquare size={20} /> },
   { id: "inbox", label: "Inbox", icon: <MessageSquare size={20} /> },
   { id: "insights", label: "Analytics", icon: <BarChart3 size={20} /> },
-  { id: "ai", label: "Agents & AI", icon: <Bot size={20} /> },
+  { id: "agents", label: "Agents", icon: <Bot size={20} /> },
+  { id: "ai", label: "AI Console", icon: <Sparkles size={20} /> },
   { id: "workflows", label: "Workflows", icon: <Workflow size={20} /> },
   { id: "network", label: "Network Intelligence", icon: <Network size={20} /> },
   { id: "settings", label: "Settings", icon: <Settings size={20} /> },
