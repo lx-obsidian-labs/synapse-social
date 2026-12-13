@@ -1,7 +1,7 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 
-export type PageId = "home" | "create" | "inbox" | "insights" | "ai" | "settings"
+export type PageId = "home" | "create" | "inbox" | "insights" | "ai" | "settings" | "network"
 
 export type Theme = "light" | "dark"
 
