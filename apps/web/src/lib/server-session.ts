@@ -2,6 +2,7 @@ import { NextRequest } from "next/server"
 
 const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL
 const anonKey = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
 export type AuthenticatedSession =
   | { userId: string; token: string }
@@ -30,4 +31,27 @@ export function hasTrustedRequestOrigin(request: NextRequest): boolean {
   const origin = request.headers.get("origin")
   if (!origin) return false
   try { return new URL(origin).origin === request.nextUrl.origin } catch { return false }
+}
+
+/** Consume the shared per-user NVIDIA quota. Fail closed if quota enforcement is unavailable. */
+export async function consumeAiQuota(userId: string): Promise<"allowed" | "limited" | "unavailable"> {
+  if (!supabaseUrl || !serviceRoleKey) return "unavailable"
+  try {
+    const response = await fetch(supabaseUrl + "/rest/v1/rpc/consume_nvidia_proxy_quota", {
+      method: "POST",
+      headers: {
+        apikey: serviceRoleKey,
+        Authorization: "Bearer " + serviceRoleKey,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ p_user_id: userId }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    })
+    if (!response.ok) return "unavailable"
+    const allowed = await response.json()
+    return allowed === true ? "allowed" : "limited"
+  } catch {
+    return "unavailable"
+  }
 }
