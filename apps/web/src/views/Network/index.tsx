@@ -1,6 +1,6 @@
 "use client"
 import { useMemo, useState } from "react"
-import { Activity, ArrowDownUp, ChevronDown, Globe2, Gauge, LockKeyhole, Plus, RefreshCw, Server, ShieldCheck, SlidersHorizontal, Wifi } from "lucide-react"
+import { Activity, ArrowDownUp, ChevronDown, Globe2, Gauge, Lock, Plus, RefreshCw, Server, ShieldCheck, SlidersHorizontal, Wifi } from "lucide-react"
 
 const routes = [
  {name:"LX Johannesburg Gateway",provider:"LX Private",region:"Johannesburg, ZA",type:"Datacenter",latency:24,uptime:"99.98%",status:"Healthy",mode:"Private",traffic:"18.4 GB"},
