@@ -4,7 +4,6 @@ import { useMemo, useRef, useState } from "react"
 import { Activity, ArrowDown, ArrowUp, Bot, CheckCircle2, Circle, Clock3, FilePlus2, History, Loader2, Play, Plus, ShieldCheck, Square, Trash2, Workflow, XCircle } from "lucide-react"
 import { useAppStore, type WorkflowDefinition, type WorkflowExecution, type WorkflowStep } from "@/store"
 
-const roles = ["Research Analyst", "Campaign Strategist", "Content Specialist", "Quality Reviewer", "General Assistant"]
 const panel = "rounded-2xl border border-white/[.08] bg-[#0D1728]/90 shadow-[0_12px_40px_-22px_rgba(0,0,0,.8)]"
 const btn = "inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[.04] px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-white/[.08] disabled:cursor-not-allowed disabled:opacity-40"
 
@@ -19,6 +18,8 @@ function patchStep(workflow: WorkflowDefinition, stepId: string, patch: Partial<
 
 export function WorkflowsPage() {
   const workflows = useAppStore((s) => s.workflows)
+  const agents = useAppStore((s) => s.agents)
+  const activeAgents = agents.filter((agent) => agent.active)
   const executions = useAppStore((s) => s.executions)
   const setWorkflows = useAppStore((s) => s.setWorkflows)
   const setExecutions = useAppStore((s) => s.setExecutions)
@@ -26,7 +27,7 @@ export function WorkflowsPage() {
   const [brief, setBrief] = useState("")
   const [newName, setNewName] = useState("")
   const [newDescription, setNewDescription] = useState("")
-  const [newRole, setNewRole] = useState(roles[0])
+  const [newRole, setNewRole] = useState("Research Analyst")
   const [showCreate, setShowCreate] = useState(false)
   const [approved, setApproved] = useState(false)
   const [error, setError] = useState("")
@@ -96,6 +97,7 @@ export function WorkflowsPage() {
         patchWorkflow(workflowId, { steps: useAppStore.getState().workflows.find((item) => item.id === workflowId)!.steps.map((current) => current.id === step.id ? { ...current, status: "running" } : current) })
         const prompt = [
           "You are the " + selected.agent + " operating as one stage in a user-approved workflow called " + workflowName + ".",
+          "Agent operating instructions: " + (useAppStore.getState().agents.find((agent) => agent.name === selected.agent)?.instructions || "Follow the task carefully, state assumptions, and do not invent evidence."),
           "Complete only the current workflow step. Do not claim to have browsed, called tools, changed external systems, or verified sources unless the supplied context proves it.",
           "Workflow step: " + step.title,
           "Instruction: " + step.instruction,
@@ -154,7 +156,7 @@ export function WorkflowsPage() {
         {showCreate && <section className={panel + " grid gap-3 p-5 md:grid-cols-2"}>
           <div className="md:col-span-2"><h2 className="font-semibold">Create workflow</h2><p className="mt-1 text-xs text-slate-500">Create a local workflow definition. It will not perform external actions without a separately connected tool.</p></div>
           <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Workflow name" className="rounded-xl border border-white/10 bg-[#091222] px-3 py-2.5 text-sm outline-none focus:border-blue-400/50"/>
-          <select value={newRole} onChange={(e) => setNewRole(e.target.value)} className="rounded-xl border border-white/10 bg-[#091222] px-3 py-2.5 text-sm">{roles.map((role) => <option key={role}>{role}</option>)}</select>
+          <select value={newRole} onChange={(e) => setNewRole(e.target.value)} className="rounded-xl border border-white/10 bg-[#091222] px-3 py-2.5 text-sm">{activeAgents.map((agent) => <option key={agent.id}>{agent.name}</option>)}</select>
           <textarea value={newDescription} onChange={(e) => setNewDescription(e.target.value)} placeholder="What should this workflow achieve?" rows={2} className="rounded-xl border border-white/10 bg-[#091222] px-3 py-2.5 text-sm outline-none focus:border-blue-400/50 md:col-span-2"/>
           <div className="flex justify-end gap-2 md:col-span-2"><button onClick={() => setShowCreate(false)} className={btn}>Cancel</button><button onClick={createWorkflow} disabled={!newName.trim()} className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white disabled:opacity-40">Create workflow</button></div>
         </section>}
@@ -180,7 +182,7 @@ export function WorkflowsPage() {
             <div className={panel + " p-5"}>
               <div className="flex flex-col justify-between gap-3 md:flex-row md:items-start">
                 <div className="min-w-0 flex-1"><div className="text-[10px] font-semibold uppercase tracking-[.17em] text-slate-500">Workflow definition</div><input value={selected.name} disabled={running} onChange={(e) => patchWorkflow(selected.id,{name:e.target.value})} className="mt-1 w-full bg-transparent text-xl font-semibold text-white outline-none disabled:opacity-70"/><textarea value={selected.description} disabled={running} onChange={(e) => patchWorkflow(selected.id,{description:e.target.value})} rows={2} className="mt-2 w-full resize-y bg-transparent text-xs leading-5 text-slate-400 outline-none disabled:opacity-70"/></div>
-                <div className="flex items-center gap-2 rounded-xl border border-white/[.07] bg-white/[.025] px-3 py-2 text-xs text-slate-300"><Bot size={15} className="text-blue-300"/><select value={selected.agent} disabled={running} onChange={(e) => patchWorkflow(selected.id,{agent:e.target.value})} className="bg-transparent outline-none">{roles.map((role) => <option key={role} className="bg-[#0D1728]">{role}</option>)}</select></div>
+                <div className="flex items-center gap-2 rounded-xl border border-white/[.07] bg-white/[.025] px-3 py-2 text-xs text-slate-300"><Bot size={15} className="text-blue-300"/><select value={selected.agent} disabled={running} onChange={(e) => patchWorkflow(selected.id,{agent:e.target.value})} className="bg-transparent outline-none">{activeAgents.map((agent) => <option key={agent.id} className="bg-[#0D1728]">{agent.name}</option>)}</select></div>
               </div>
               <div className="mt-5 flex items-center justify-between"><div><h3 className="text-sm font-semibold">Execution steps</h3><p className="mt-1 text-[10px] text-slate-500">Each step receives the user brief and the preceding step outputs.</p></div><button disabled={running} onClick={addStep} className={btn}><Plus size={13}/> Add step</button></div>
               <div className="mt-3 space-y-3">
