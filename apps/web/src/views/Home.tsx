@@ -112,7 +112,7 @@ export function HomePage() {
               <div className="absolute bottom-4 right-4 rounded-lg border border-emerald-400/20 bg-emerald-400/10 px-2 py-1 text-[10px] text-emerald-300">Human approval gate</div>
             </div>
             <div className="mt-4 grid grid-cols-3 gap-2">
-              {[["Workflow templates","Explore reusable flows"],["Agent orchestration","Coordinate task execution"],["Network routing","Manage outbound routes"]].map(([title, desc], index) => <button key={title} onClick={() => setCurrentPage(index === 2 ? "network" : "ai")} className="rounded-xl border border-white/[.07] bg-white/[.025] p-3 text-left transition hover:border-blue-400/30 hover:bg-blue-400/[.05]"><div className="text-[11px] font-medium text-slate-200">{title}</div><div className="mt-1 hidden text-[10px] text-slate-500 sm:block">{desc}</div></button>)}
+              {[["Workflow templates","Explore reusable flows"],["Agent orchestration","Coordinate task execution"],["Network routing","Manage outbound routes"]].map(([title, desc], index) => <button key={title} onClick={() => setCurrentPage(index === 2 ? "network" : "workflows")} className="rounded-xl border border-white/[.07] bg-white/[.025] p-3 text-left transition hover:border-blue-400/30 hover:bg-blue-400/[.05]"><div className="text-[11px] font-medium text-slate-200">{title}</div><div className="mt-1 hidden text-[10px] text-slate-500 sm:block">{desc}</div></button>)}
             </div>
           </div>
 
