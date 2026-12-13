@@ -1,9 +1,38 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 
-export type PageId = "home" | "create" | "inbox" | "insights" | "ai" | "settings" | "network"
+export type PageId = "home" | "create" | "inbox" | "insights" | "ai" | "settings" | "network" | "workflows"
 
 export type Theme = "light" | "dark"
+
+export type WorkflowStepStatus = "queued" | "running" | "completed" | "failed"
+export interface WorkflowStep {
+  id: string
+  title: string
+  instruction: string
+  status: WorkflowStepStatus
+  output: string
+}
+export interface WorkflowDefinition {
+  id: string
+  name: string
+  description: string
+  agent: string
+  steps: WorkflowStep[]
+  status: "ready" | "running" | "completed" | "failed"
+  createdAt: string
+  updatedAt: string
+}
+export interface WorkflowExecution {
+  id: string
+  workflowId: string
+  workflowName: string
+  status: "completed" | "failed" | "stopped"
+  startedAt: string
+  completedAt: string
+  summary: string
+}
+
 
 export interface Brand {
   name: string
