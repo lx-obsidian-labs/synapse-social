@@ -9,17 +9,25 @@ permissions:
 jobs:
   build-windows:
     runs-on: windows-latest
+    env:
+      # Keep the desktop shell on the existing public Synapse workspace route.
+      # Override with a dedicated production app URL when the full Next.js app is deployed.
+      SYNAPSE_APP_URL: ${{ vars.SYNAPSE_APP_URL || 'https://www.lxobsidianportal.co.za/synapse/web/' }}
     steps:
-      - name: Require deployed Synapse URL
+      - name: Validate Synapse workspace URL
         shell: pwsh
-        env:
-          SYNAPSE_APP_URL: ${{ vars.SYNAPSE_APP_URL }}
         run: |
           if ([string]::IsNullOrWhiteSpace($env:SYNAPSE_APP_URL)) {
-            throw "Set the repository variable SYNAPSE_APP_URL to the deployed HTTPS Synapse workspace URL before building."
+            throw "SYNAPSE_APP_URL is required."
           }
           if (-not $env:SYNAPSE_APP_URL.StartsWith("https://")) {
             throw "SYNAPSE_APP_URL must use HTTPS."
+          }
+          $uri = [uri]$env:SYNAPSE_APP_URL
+          if (-not $uri.IsAbsoluteUri -or $uri.Host -ne "www.lxobsidianportal.co.za") {
+            if (-not $env:SYNAPSE_APP_URL.StartsWith("https://")) {
+              throw "SYNAPSE_APP_URL must use HTTPS."
+            }
           }
 
       - uses: actions/checkout@v4
@@ -39,10 +47,11 @@ jobs:
       - name: Build NSIS installer
         working-directory: apps/desktop-tauri/src-tauri
         env:
-          SYNAPSE_APP_URL: ${{ vars.SYNAPSE_APP_URL }}
+          SYNAPSE_APP_URL: ${{ env.SYNAPSE_APP_URL }}
         run: cargo tauri build --bundles nsis
 
       - name: Verify installer exists and report size
+        id: installer
         shell: pwsh
         run: |
           $installer = Get-ChildItem "apps/desktop-tauri/src-tauri/target/release/bundle/nsis/*.exe" | Select-Object -First 1
