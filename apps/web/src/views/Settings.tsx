@@ -28,8 +28,6 @@ export function SettingsPage() {
   const setTheme = useAppStore((s) => s.setTheme)
   const aiModel = useAppStore((s) => s.aiModel)
   const setAiModel = useAppStore((s) => s.setAiModel)
-  const apiKey = useAppStore((s) => s.apiKey)
-  const setApiKey = useAppStore((s) => s.setApiKey)
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -211,18 +209,10 @@ export function SettingsPage() {
               </SelectContent>
             </Select>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="api-key">API Key</Label>
-            <Input
-              id="api-key"
-              type="password"
-              placeholder="nvapi-..."
-              value={apiKey}
-              onChange={(e) => setApiKey(e.target.value)}
-            />
-            <p className="text-xs text-muted-foreground">
-              AI calls use the NVIDIA NIM API. Leave the key empty to use the server default.
-            </p>
+          <div className="rounded-lg border border-blue-400/15 bg-blue-400/[.05] p-3">
+            <p className="text-sm font-medium text-blue-200">Server-side AI credentials</p>
+            <p className="mt-1 text-xs leading-5 text-slate-500">The web application reads NVIDIA_API_KEY from the deployment environment. Credentials are not entered into or stored in browser local storage.</p>
+          </div>
           </div>
         </CardContent>
       </Card>
