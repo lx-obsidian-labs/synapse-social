@@ -87,6 +87,11 @@ export interface InsightData {
 }
 
 interface AppState {
+  workflows: WorkflowDefinition[]
+  executions: WorkflowExecution[]
+  setWorkflows: (workflows: WorkflowDefinition[]) => void
+  setExecutions: (executions: WorkflowExecution[]) => void
+
   currentPage: PageId
   setCurrentPage: (page: PageId) => void
   sidebarOpen: boolean
@@ -112,6 +117,21 @@ interface AppState {
 export const useAppStore = create<AppState>()(
   persist(
     (set) => ({
+      workflows: [
+        { id: "starter-content-brief", name: "Content research brief", description: "Turn a topic into a structured content brief. Verify research separately before publication.", agent: "Research Analyst", status: "ready", createdAt: "2026-12-13T00:00:00.000Z", updatedAt: "2026-12-13T00:00:00.000Z", steps: [
+          { id: "research", title: "Research outline", instruction: "Create a research outline for the topic supplied by the user. Identify questions and distinguish facts from assumptions.", status: "queued", output: "" },
+          { id: "synthesis", title: "Synthesize findings", instruction: "Using the previous step output as context, create a concise synthesis. Mark claims that require external source verification; do not invent citations.", status: "queued", output: "" },
+          { id: "brief", title: "Prepare content brief", instruction: "Turn the notes into a practical content brief with audience, key message, structure and review checklist.", status: "queued", output: "" }
+        ] },
+        { id: "starter-campaign-review", name: "Campaign concept review", description: "Evaluate a campaign idea for audience fit, clarity, risks and measurable outcomes.", agent: "Campaign Strategist", status: "ready", createdAt: "2026-12-13T00:00:00.000Z", updatedAt: "2026-12-13T00:00:00.000Z", steps: [
+          { id: "audience", title: "Audience and objective", instruction: "Define the target audience, audience problem, campaign objective and assumptions from the user's brief.", status: "queued", output: "" },
+          { id: "concept", title: "Develop campaign concept", instruction: "Develop a coherent campaign concept, message hierarchy, channels and creative direction.", status: "queued", output: "" },
+          { id: "risk", title: "Quality and risk review", instruction: "Critique the campaign for clarity, unsupported claims, compliance risks and measurable KPIs. Recommend improvements.", status: "queued", output: "" }
+        ] }
+      ],
+      executions: [],
+      setWorkflows: (workflows) => set({ workflows }),
+      setExecutions: (executions) => set({ executions }),
       currentPage: "home",
       setCurrentPage: (page) => set({ currentPage: page }),
       sidebarOpen: true,
