@@ -110,7 +110,7 @@ export function HomePage() {
           <Metric title="Configured agents" value={String(agents.length).padStart(2, "0")} detail={activeAgents.length + " enabled · " + (agents.length - activeAgents.length) + " paused"} icon={Bot} tone="bg-cyan-400/10 text-cyan-300" />
           <Metric title="Workflow templates" value={String(workflows.length).padStart(2, "0")} detail={runningWorkflows.length + " currently running"} icon={Workflow} tone="bg-blue-400/10 text-blue-300" />
           <Metric title="Completed runs" value={String(completedRuns.length).padStart(2, "0")} detail={executions.length + " total recorded executions"} icon={CheckCircle2} tone="bg-emerald-400/10 text-emerald-300" />
-          <Metric title="Failed runs" value={String(failedRuns.length + failedWorkflows.length).padStart(2, "0")} detail="Recorded failures requiring review" icon={AlertCircle} tone="bg-rose-400/10 text-rose-300" />
+          <Metric title="Failed items" value={String(failedRuns.length + failedWorkflows.length).padStart(2, "0")} detail={failedRuns.length + " runs · " + failedWorkflows.length + " workflows"} icon={AlertCircle} tone="bg-rose-400/10 text-rose-300" />
         </section>
 
         <section className="grid gap-4 2xl:grid-cols-[1.4fr_1fr]">
