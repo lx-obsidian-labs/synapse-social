@@ -242,43 +242,66 @@ async function nvidiaChat(
     if (!res.ok) {
       markModelFailed(model.name, res.status)
       const t = await res.text().catch(() => '')
-      console.log(`Model ${model.name} ${res.status} — ${t.slice(0, 200)}`)
-      return { success: false, error: `${model.name}: ${res.status}` }
+      // Preserve NVIDIA's actionable validation message (never log request headers or keys).
+      const detail = t.replace(/\s+/g, ' ').slice(0, 500)
+      console.warn(`Model ${model.name} HTTP ${res.status}:`, detail)
+      return { success: false, error: `${model.name}: HTTP ${res.status}${detail ? ` — ${detail}` : ''}` }
+    }
+    const extractText = (value: any): string => {
+      if (typeof value === 'string') return value
+      if (Array.isArray(value)) return value.map(part => {
+        if (typeof part === 'string') return part
+        return typeof part?.text === 'string' ? part.text : ''
+      }).filter(Boolean).join('')
+      return ''
     }
     if (!useStream || !res.body) {
       const data = await res.json()
-      const content = data.choices?.[0]?.message?.content?.trim() || ''
-      return content ? { success: true, content } : { success: false, error: `${model.name}: empty response` }
+      const message = data.choices?.[0]?.message || {}
+      const content = extractText(message.content).trim()
+      // Some reasoning models emit their answer in reasoning_content when the
+      // visible content field is empty. Retain this as a last-resort response.
+      const fallback = extractText(message.reasoning_content).trim()
+      const output = content || fallback
+      return output
+        ? { success: true, content: output }
+        : { success: false, error: `${model.name}: empty response (finish_reason: ${data.choices?.[0]?.finish_reason || 'unknown'})` }
     }
     // Streaming SSE — accumulate final content only (reasoning_content ignored).
     const reader = res.body.getReader()
     const decoder = new TextDecoder()
     let buffer = ''
     let content = ''
+    let reasoning = ''
+    const consumeSseLine = (line: string) => {
+      const trimmed = line.trim()
+      if (!trimmed.startsWith('data:')) return
+      const payload = trimmed.slice(5).trim()
+      if (!payload || payload === '[DONE]') return
+      try {
+        const json = JSON.parse(payload)
+        const delta = json.choices?.[0]?.delta || {}
+        const piece = delta.content
+        if (typeof piece === 'string') content += piece
+        else if (Array.isArray(piece)) content += extractText(piece)
+        if (typeof delta.reasoning_content === 'string') reasoning += delta.reasoning_content
+      } catch {
+        // Ignore malformed SSE frames; continue consuming the stream.
+      }
+    }
     while (true) {
       const { done, value } = await reader.read()
       if (done) break
       buffer += decoder.decode(value, { stream: true })
       const lines = buffer.split('\n')
       buffer = lines.pop() || ''
-      for (const line of lines) {
-        const trimmed = line.trim()
-        if (!trimmed.startsWith('data:')) continue
-        const payload = trimmed.slice(5).trim()
-        if (payload === '[DONE]') continue
-        try {
-          const json = JSON.parse(payload)
-          const delta = json.choices?.[0]?.delta
-          if (delta?.content) content += delta.content
-        } catch {
-          // skip malformed / partial chunk
-        }
-      }
+      for (const line of lines) consumeSseLine(line)
     }
-    const finalContent = content.trim()
+    if (buffer.trim()) consumeSseLine(buffer)
+    const finalContent = content.trim() || reasoning.trim()
     return finalContent
       ? { success: true, content: finalContent }
-      : { success: false, error: `${model.name}: empty response` }
+      : { success: false, error: `${model.name}: empty response (no content or reasoning delta received)` }
   } catch (err) {
     clearTimeout(timer)
     const msg = err instanceof Error ? err.message : String(err)
@@ -954,7 +977,7 @@ chrome.runtime.onMessage.addListener(
       case 'PING_AI': {
         const { model } = message.payload || {}
         const m = MODELS.find(x => x.name === model) || MODELS[0]
-        nvidiaChat(m, [{ role: 'user', content: 'ping' }], { timeoutMs: 20000, maxTokens: 1, stream: false })
+        nvidiaChat(m, [{ role: 'user', content: 'Reply with exactly the word OK.' }], { timeoutMs: 20000, maxTokens: 64, stream: false })
           .then(r => sendResponse({ success: r.success, model: m.name, error: r.error }))
         return true
       }
