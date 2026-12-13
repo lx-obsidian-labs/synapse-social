@@ -8,8 +8,11 @@ function configError() {
   return null
 }
 
-function cookieValue(request: NextRequest) {
-  return request.cookies.get(SESSION_COOKIE)?.value || request.cookies.get("neon-auth.session_token")?.value || ""
+function sessionCookie(request: NextRequest) {
+  const secure = request.cookies.get(SESSION_COOKIE)?.value
+  if (secure) return { name: SESSION_COOKIE, value: secure }
+  const legacy = request.cookies.get("neon-auth.session_token")?.value
+  return legacy ? { name: "neon-auth.session_token", value: legacy } : null
 }
 
 function setSessionCookie(response: NextResponse, rawSetCookie: string | null) {
@@ -37,13 +40,13 @@ function clearSessionCookies(response: NextResponse) {
 }
 
 async function neonRequest(path: string, request: NextRequest, body?: unknown) {
-  const cookie = cookieValue(request)
+  const cookie = sessionCookie(request)
   return fetch(`${authUrl}/${path}`, {
     method: body === undefined ? "GET" : "POST",
     headers: {
       "Content-Type": "application/json",
       Origin: request.nextUrl.origin,
-      ...(cookie ? { Cookie: `${SESSION_COOKIE}=${cookie}` } : {}),
+      ...(cookie ? { Cookie: `${cookie.name}=${cookie.value}` } : {}),
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     cache: "no-store",
@@ -55,7 +58,7 @@ export async function GET(request: NextRequest) {
   const missing = configError()
   if (missing) return missing
   try {
-    if (!cookieValue(request)) return NextResponse.json({ error: "Sign in to continue." }, { status: 401 })
+    if (!sessionCookie(request)) return NextResponse.json({ error: "Sign in to continue." }, { status: 401 })
     const upstream = await neonRequest("get-session", request)
     const data = await upstream.json().catch(() => ({}))
     const user = data?.user || data?.data?.user
