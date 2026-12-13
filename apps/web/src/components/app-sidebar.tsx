@@ -18,7 +18,8 @@ const navItems: { id: PageId; label: string; icon: React.ReactNode }[] = [
   { id: "create", label: "Create", icon: <PenSquare size={20} /> },
   { id: "inbox", label: "Inbox", icon: <MessageSquare size={20} /> },
   { id: "insights", label: "Insights", icon: <BarChart3 size={20} /> },
-  { id: "ai", label: "AI Assistant", icon: <Bot size={20} /> },\n  { id: "network", label: "Network Intelligence", icon: <Network size={20} /> },
+  { id: "ai", label: "AI Assistant", icon: <Bot size={20} /> },
+  { id: "network", label: "Network Intelligence", icon: <Network size={20} /> },
   { id: "settings", label: "Settings", icon: <Settings size={20} /> },
 ]
 
