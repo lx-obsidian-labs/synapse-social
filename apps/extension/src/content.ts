@@ -975,7 +975,19 @@ const tools: Record<string, ToolFn> = {
     // --- Loading / Streaming ---
     const loading = document.querySelector('[aria-busy="true"], .loading, .spinner, [role="progressbar"], .progress-bar') !== null
     const streamingEl = document.querySelector('[role="status"][aria-label*="stream"], [aria-label*="generating"]')
-    const streaming = streamingEl !== null
+    const stopGenerating = document.querySelector('button[data-testid*="stop" i], button[aria-label*="Stop generating" i], button[aria-label*="Stop response" i]')
+    const streaming = streamingEl !== null || stopGenerating !== null
+    // ChatGPT exposes assistant turns with a stable author-role attribute.
+    // Surface the latest turn separately so the orchestrator can distinguish
+    // "the user's prompt is visible" from "the assistant actually replied".
+    const assistantTurns = Array.from(document.querySelectorAll<HTMLElement>('[data-message-author-role="assistant"]'))
+      .map(node => (node.innerText || node.textContent || '').trim())
+      .filter(Boolean)
+    const chatState = {
+      assistantMessageCount: assistantTurns.length,
+      latestAssistantText: (assistantTurns[assistantTurns.length - 1] || '').slice(-12000),
+      generating: stopGenerating !== null || streamingEl !== null,
+    }
 
     // --- Image count: only COUNT artwork generated in the conversation panel
     // (not UI icons/avatars) so the planner knows when real images exist. ---
@@ -990,6 +1002,7 @@ const tools: Record<string, ToolFn> = {
         streaming,
         textSummary: textSummary.slice(0, 3200),
         contentText,
+        chatState,
         accessibilitySnapshot: groundedSnapshot(sig),
         inputs: inputs.slice(0, 12),
         buttons: buttons.slice(0, 20),
