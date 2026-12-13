@@ -16,10 +16,4 @@
     "test:extension": "pnpm --filter synapse-extension test",
     "ship": "powershell -ExecutionPolicy Bypass -File scripts/ship.ps1"
   },
-  "pnpm": {
-    "overrides": {
-      "react": "18.2.0",
-      "react-dom": "18.2.0"
-    }
-  }
 }
