@@ -15,7 +15,7 @@ Use a current Chromium browser with the Side Panel API (Chrome 116+).
 
 ## AI provider setup — important
 
-The public extension test package does not include an NVIDIA API key and does not enable the hosted NVIDIA proxy yet. The extension does not currently have the approved short-lived Supabase session handoff required by the secured proxy. Do not re-enable the proxy in public builds until that handoff has been implemented and tested.
+The public extension package contains no provider API key and has no shared Cloudflare/Supabase AI proxy. Synapse uses Bring Your Own Key (BYOK): every user must enter their own NVIDIA NIM API key. AI requests are sent directly from the extension to NVIDIA using that user's key.
 
 To test extension AI features now:
 1. Open Synapse → Settings.
@@ -23,7 +23,7 @@ To test extension AI features now:
 3. Save it locally in the extension settings.
 4. Run a short chat and generation test.
 
-Your personal key stays in local browser extension storage and is not included in the ZIP. Do not use a shared company-wide key in an unmanaged browser profile. Production multi-user access requires the authenticated extension session handoff and server-side per-user quota controls.
+Your personal key stays in chrome.storage.local in that browser profile and is not included in the ZIP. It is sent to NVIDIA only when making a model request. Synapse/LX does not receive or centrally store it. Each user is responsible for their own NVIDIA account, usage and billing. Do not share your key or enter it on an untrusted device.
 
 The Synapse web workspace uses a server-side NVIDIA key configured as NVIDIA_API_KEY; never expose it through a NEXT_PUBLIC_ variable.
 
