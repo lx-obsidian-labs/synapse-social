@@ -14,7 +14,8 @@ create table if not exists public.agent_profiles (
   active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  unique (user_id, name)
+  unique (user_id, name),
+  unique (id, user_id)
 );
 
 create table if not exists public.workflow_definitions (
@@ -24,24 +25,30 @@ create table if not exists public.workflow_definitions (
   description text not null default '' check (char_length(description) <= 2000),
   agent_name text not null,
   steps jsonb not null default '[]'::jsonb
-    check (jsonb_typeof(steps) = 'array' and jsonb_array_length(steps) between 1 and 50),
+    check (case when jsonb_typeof(steps) = 'array' then jsonb_array_length(steps) between 1 and 50 else false end),
   status text not null default 'ready'
     check (status in ('ready', 'running', 'completed', 'failed')),
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  unique (id, user_id)
 );
 
 create table if not exists public.workflow_executions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  workflow_id uuid references public.workflow_definitions(id) on delete set null,
+  workflow_id uuid,
   workflow_name text not null check (char_length(workflow_name) between 1 and 160),
   status text not null default 'running'
     check (status in ('running', 'completed', 'failed', 'stopped')),
   input_brief text not null default '' check (char_length(input_brief) <= 30000),
   summary text not null default '' check (char_length(summary) <= 4000),
   started_at timestamptz not null default now(),
-  completed_at timestamptz
+  completed_at timestamptz,
+  unique (id, user_id),
+  constraint workflow_executions_owner_fk
+    foreign key (workflow_id, user_id)
+    references public.workflow_definitions (id, user_id)
+    on delete set null (workflow_id)
 );
 
 create table if not exists public.workflow_execution_steps (
@@ -58,7 +65,11 @@ create table if not exists public.workflow_execution_steps (
   started_at timestamptz,
   completed_at timestamptz,
   unique (execution_id, position),
-  unique (execution_id, step_id)
+  unique (execution_id, step_id),
+  constraint workflow_execution_steps_owner_fk
+    foreign key (execution_id, user_id)
+    references public.workflow_executions (id, user_id)
+    on delete cascade
 );
 
 create index if not exists agent_profiles_user_updated_idx
