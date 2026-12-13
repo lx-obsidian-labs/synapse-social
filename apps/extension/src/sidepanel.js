@@ -1160,27 +1160,26 @@ async function executeAction(action) {
         agentContext.chatAssistantBaseline = String(lastObservedState?.chatState?.latestAssistantText || '')
         const result = await sendToBackground('TOOL_EXECUTE', { tool: 'fill_input', args: [action.target, promptText] }, 400000)
         if (!result?.success) return result || { success: false, error: 'Chat composer did not accept the message.' }
-        // Record immediately after the executor reports a submission attempt.
-        // This prevents duplicate prompts if ChatGPT's UI takes time to render.
-        agentContext.chatSentPrompts.add(promptKey)
-        agentContext.chatTurns = (agentContext.chatTurns || 0) + 1
-        // Verify that the submitted text appears in the conversation. Some
-        // ChatGPT layouts omit older turns from the compact page summary, so
-        // verification is advisory after a successful send-control interaction.
+        // Verify the user turn before marking it as sent. A successful DOM
+        // fill/click call alone is not proof that ChatGPT accepted the message.
         const snippet = promptText.replace(/\s+/g, ' ').slice(0, 64)
         let visible = false
-        for (let check = 0; check < 4; check++) {
+        for (let check = 0; check < 5; check++) {
           await sleep(350)
           const fresh = await observePage()
-          const pageText = String(fresh.textSummary || '').replace(/\s+/g, ' ')
-          if (snippet.length >= 12 && pageText.includes(snippet)) { visible = true; break }
-          if (fresh.streaming || fresh.loading) { visible = true; break }
+          const pageText = String(fresh.contentText || fresh.textSummary || '').replace(/\s+/g, ' ')
+          const assistantAdvanced = String(fresh.chatState?.latestAssistantText || '') !== agentContext.chatAssistantBaseline
+          if ((snippet.length >= 12 && pageText.includes(snippet)) || fresh.streaming || fresh.loading || assistantAdvanced) {
+            visible = true
+            break
+          }
         }
-        return {
-          ...result,
-          result: String(result.result || 'Chat message submitted') +
-            (visible ? ' · conversation update observed' : ' · send action accepted; page confirmation pending')
+        if (!visible) {
+          return { success: false, error: 'ChatGPT did not visibly accept the submitted prompt. The turn was not recorded as sent; re-observe the composer before retrying.' }
         }
+        agentContext.chatSentPrompts.add(promptKey)
+        agentContext.chatTurns = (agentContext.chatTurns || 0) + 1
+        return { ...result, result: String(result.result || 'Chat message submitted') + ' · user turn verified in conversation' }
       }
       return sendToBackground('TOOL_EXECUTE', { tool: 'fill_input', args: [action.target, action.value] }, 400000)
     }
