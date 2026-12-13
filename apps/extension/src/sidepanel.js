@@ -2180,7 +2180,7 @@ async function runAgentLoop(objective, initialUserMessage) {
     if (loopErr?.code === 'RUN_LIMIT') {
       addMessage('system', msg); transition(AgentState.FAILED); break
     }
-    if (/AI planning unavailable|AI service not configured|add your NVIDIA API key|\b401\b|\b403\b|no valid browser action/i.test(msg)) {
+    if (/AI planning unavailable|AI service not configured|add your NVIDIA API key|\b401\b|\b403\b/i.test(msg)) {
       addMessage('system', '🛑 Agent paused: ' + msg + '\\nOpen Settings → AI Providers, add your own NVIDIA API key, test the connection, then restart the task.')
       scrollToBottom()
       transition(AgentState.FAILED)
