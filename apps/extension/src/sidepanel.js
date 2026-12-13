@@ -1160,6 +1160,7 @@ async function executeAction(action) {
         // Record immediately after the executor reports a submission attempt.
         // This prevents duplicate prompts if ChatGPT's UI takes time to render.
         agentContext.chatSentPrompts.add(promptKey)
+        agentContext.chatAssistantBaseline = String(lastObservedState?.chatState?.latestAssistantText || '')
         agentContext.chatTurns = (agentContext.chatTurns || 0) + 1
         // Verify that the submitted text appears in the conversation. Some
         // ChatGPT layouts omit older turns from the compact page summary, so
@@ -1570,7 +1571,7 @@ async function observePage() {
 // Poll until ChatGPT's response has fully generated: streaming has stopped AND
 // the visible text has stabilized between observations. This guarantees we read
 // the COMPLETE reply before the next action, rather than acting on a partial one.
-async function waitForChatResponse(maxMs = 120000) {
+async function waitForChatResponse(baselineAssistantText = '', maxMs = 120000) {
   const start = Date.now()
   let lastText = ''
   let stable = 0
@@ -1581,6 +1582,10 @@ async function waitForChatResponse(maxMs = 120000) {
     if (s.errors?.length) return false
     if (!s.streaming && !s.loading) {
       const t = String(s.textSummary || '').trim()
+      const latestAssistant = String(s.chatState?.latestAssistantText || '')
+      const assistantChanged = latestAssistant
+        ? latestAssistant !== String(baselineAssistantText || '')
+        : true // fallback for chat sites that do not expose ChatGPT's author-role markers
       const continueVisible = (s.buttons || []).some(button =>
         /continue generating/i.test(String(button.text || button.label || button.ariaLabel || '')))
       // Only click Continue when the current observation proves that the
@@ -1596,7 +1601,7 @@ async function waitForChatResponse(maxMs = 120000) {
           continue
         }
       }
-      if (t && t === lastText) {
+      if (t && assistantChanged && t === lastText) {
         if (++stable >= 2) return true
       } else {
         lastText = t
@@ -2156,7 +2161,7 @@ async function runAgentLoop(objective, initialUserMessage) {
     if (result.success && actionToRun.type === 'type' && isOnChatSite(agentContext.url)) {
       transition(AgentState.WAITING)
       setHudAction('⏳ READING FULL RESPONSE…')
-      const responseComplete = await waitForChatResponse()
+      const responseComplete = await waitForChatResponse(agentContext.chatAssistantBaseline || '')
       if (!responseComplete) {
         addMessage('system', '⏳ Chat response did not reach a stable, verified completion state. The follow-up was not sent; inspect the open conversation and resume when generation has finished.')
         scrollToBottom()
