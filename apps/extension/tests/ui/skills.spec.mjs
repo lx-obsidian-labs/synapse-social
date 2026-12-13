@@ -275,6 +275,7 @@ test('live content script preserves deep-page text and long observed download UR
 })
 
 test('in-app update notice appears for a newer build, can be dismissed, and manual errors are visible', async () => {
+  const installedVersion = await worker.evaluate(() => chrome.runtime.getManifest().version)
   await worker.evaluate(async () => {
     const installedVersion = chrome.runtime.getManifest().version
     await chrome.storage.local.set({synapse_update_cache_v1:{installedVersion,checkedAt:Date.now(),latestVersion:'1.5.0',
@@ -291,7 +292,7 @@ test('in-app update notice appears for a newer build, can be dismissed, and manu
   await expect(page.locator('#update-notice')).toBeHidden()
   await page.locator('.tab[data-tab="settings"]').click()
   await expect(page.locator('#update-download')).toBeVisible()
-  await expect(page.locator('#update-installed')).toContainText('1.4.3')
+  await expect(page.locator('#update-installed')).toContainText(installedVersion)
   await page.evaluate(() => {
     const original = chrome.runtime.sendMessage.bind(chrome.runtime)
     chrome.runtime.sendMessage = (message,...args) => message.type === 'CHECK_FOR_UPDATE'
@@ -308,7 +309,7 @@ test('in-app update notice appears for a newer build, can be dismissed, and manu
   })
   const popup = await context.newPage()
   await popup.goto(`chrome-extension://${extensionId}/popup.html`)
-  await expect(popup.locator('#popup-version')).toContainText('v1.4.3')
+  await expect(popup.locator('#popup-version')).toContainText('v' + installedVersion)
   await popup.close()
 })
 
