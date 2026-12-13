@@ -2334,6 +2334,7 @@ renderMcpPresets().catch(e=>mcpStatus(String(e)));
 
 // --- Settings tab ---
 const SETTINGS_MODELS = [
+  'thinkingmachines/inkling-2-mini',
   'nvidia/nemotron-3.5-bolt-e4b',
   'nvidia/nemotron-3.5-lightning-30b-a3b',
   'nvidia/nemotron-3-nano-30b-a3b',
