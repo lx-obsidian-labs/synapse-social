@@ -10,11 +10,6 @@ import { useAppStore, mockComments, mockPosts, mockInsights } from "@/store"
 
 const panel = "rounded-2xl border border-white/[0.08] bg-[#0D1728]/90 shadow-[0_12px_40px_-22px_rgba(0,0,0,.8)]"
 const muted = "text-slate-400"
-const demoAgents = [
-  { name: "Research Agent", detail: "Knowledge retrieval · v1.4.2", status: "Healthy", color: "text-emerald-300", icon: Search, load: "72%" },
-  { name: "Content Agent", detail: "Social publishing · v1.2.0", status: "Healthy", color: "text-emerald-300", icon: Sparkles, load: "48%" },
-  { name: "Browser Agent", detail: "Web automation · v0.9.8", status: "Standby", color: "text-sky-300", icon: Workflow, load: "18%" },
-]
 const routeNodes = [
   { name: "Intake", x: 10, top: "18%" },
   { name: "Classify", x: 34, top: "18%" },
@@ -38,6 +33,8 @@ function Metric({ title, value, detail, icon: Icon, accent }: { title: string; v
 
 export function HomePage() {
   const setCurrentPage = useAppStore((s) => s.setCurrentPage)
+  const agents = useAppStore((s) => s.agents)
+  const activeAgentCount = agents.filter((agent) => agent.active).length
   const [period, setPeriod] = useState("Last 7 days")
   const [query, setQuery] = useState("")
   const pending = useMemo(() => mockComments.filter((comment) => !comment.resolved), [])
@@ -45,7 +42,7 @@ export function HomePage() {
   const approvals = pending.slice(0, 3)
   const searchTerm = query.trim().toLowerCase()
   const filteredApprovals = approvals.filter((item) => (item.author + " " + item.content).toLowerCase().includes(searchTerm))
-  const visibleAgents = demoAgents.filter((agent) => (agent.name + " " + agent.detail).toLowerCase().includes(searchTerm))
+  const visibleAgents = agents.filter((agent) => (agent.name + " " + agent.specialty).toLowerCase().includes(searchTerm))
 
   return (
     <div className="-m-6 min-h-screen bg-[#080E1A] px-4 py-5 text-slate-100 sm:px-6 lg:px-8">
@@ -83,7 +80,7 @@ export function HomePage() {
           <Metric title="Social reach" value={(mockInsights.reach / 1000).toFixed(1) + "K"} detail="Sample connected-channel metric" icon={TrendingUp} accent="bg-blue-400/10 text-blue-300" />
           <Metric title="Engagement" value={(mockInsights.engagement / 1000).toFixed(1) + "K"} detail="Sample interaction volume" icon={Zap} accent="bg-violet-400/10 text-violet-300" />
           <Metric title="Pending approvals" value={String(pending.length).padStart(2, "0")} detail="Items awaiting human review" icon={ShieldCheck} accent="bg-amber-400/10 text-amber-300" />
-          <Metric title="Active agents" value="02" detail="Illustrative agent roster" icon={Bot} accent="bg-cyan-400/10 text-cyan-300" />
+          <Metric title="Active agents" value={String(activeAgentCount).padStart(2, "0")} detail="Configured agent profiles" icon={Bot} accent="bg-cyan-400/10 text-cyan-300" />
         </section>
 
         <section className="grid gap-4 2xl:grid-cols-[1.65fr_1fr]">
@@ -129,8 +126,8 @@ export function HomePage() {
 
         <section className="grid gap-4 xl:grid-cols-[1.15fr_1fr_1fr]">
           <div className={panel + " p-4 md:p-5"}>
-            <div className="flex items-center justify-between"><div><div className="text-[10px] font-semibold uppercase tracking-[.17em] text-slate-500">Runtime</div><h2 className="mt-1 text-base font-semibold">Agent health</h2></div><button onClick={() => setCurrentPage("ai")} className="text-[11px] text-blue-300">Manage <ArrowRight className="ml-1 inline" size={12}/></button></div>
-            <div className="mt-4 space-y-4">{visibleAgents.map((agent) => <div key={agent.name} className="flex items-center gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/[.07] bg-white/[.035] text-blue-300"><agent.icon size={16}/></span><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2"><span className="truncate text-xs font-medium">{agent.name}</span><span className={"text-[10px] " + agent.color}>{agent.status}</span></div><div className="mt-1 text-[10px] text-slate-500">{agent.detail}</div><div className="mt-2 h-1 overflow-hidden rounded-full bg-white/[.07]"><div className="h-full rounded-full bg-gradient-to-r from-blue-500 to-violet-400" style={{width:agent.load}}/></div></div></div>)}</div>
+            <div className="flex items-center justify-between"><div><div className="text-[10px] font-semibold uppercase tracking-[.17em] text-slate-500">Runtime</div><h2 className="mt-1 text-base font-semibold">Agent health</h2></div><button onClick={() => setCurrentPage("agents")} className="text-[11px] text-blue-300">Manage <ArrowRight className="ml-1 inline" size={12}/></button></div>
+            <div className="mt-4 space-y-4">{visibleAgents.map((agent) => <div key={agent.id} className="flex items-center gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/[.07] bg-white/[.035] text-blue-300"><Bot size={16}/></span><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2"><span className="truncate text-xs font-medium">{agent.name}</span><span className={"text-[10px] " + (agent.active ? "text-emerald-300" : "text-slate-500")}>{agent.active ? "Enabled" : "Paused"}</span></div><div className="mt-1 text-[10px] text-slate-500">{agent.specialty}</div></div></div>)}{visibleAgents.length===0&&<p className="py-3 text-center text-xs text-slate-500">No configured agents match this search.</p>}<p className="border-t border-white/[.06] pt-3 text-[9px] text-slate-600">Configuration status only · runtime health checks not connected</p></div>
             <p className="mt-4 border-t border-white/[.06] pt-3 text-[9px] text-slate-600">Illustrative agent roster · runtime health checks not connected</p>
           </div>
 
