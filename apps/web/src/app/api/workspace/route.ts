@@ -42,9 +42,9 @@ export async function GET(request: NextRequest) {
   if ("error" in session) return NextResponse.json({ error: session.error }, { status: session.status })
   try {
     const [agents, workflows, executions] = await Promise.all([
-      readTable("agent_profiles", session.token),
-      readTable("workflow_definitions", session.token),
-      readTable("workflow_executions", session.token),
+      readTable("agent_profiles", session.token, "updated_at"),
+      readTable("workflow_definitions", session.token, "updated_at"),
+      readTable("workflow_executions", session.token, "started_at"),
     ])
     return NextResponse.json({
       agents: agents.map((row: any) => ({ id: row.id, name: row.name, specialty: row.specialty, instructions: row.instructions, active: row.active, createdAt: row.created_at })),
