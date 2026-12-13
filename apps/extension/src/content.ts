@@ -660,12 +660,49 @@ const tools: Record<string, ToolFn> = {
         /search/i.test(el.getAttribute('placeholder') || '')))
     const chatUrl = /(chatgpt|openai\.com|claude\.ai|gemini|bard|copilot|bing\.com\/chat)/i.test(location.href)
     const autoSubmit = isComposer || isSearch || chatUrl
-    if (autoSubmit) {
+    let submittedBy = ''
+    if (chatUrl) {
+      // Prefer the real, enabled Send control: synthetic Enter can be ignored
+      // or insert a newline in custom chat composers after a UI update.
+      const sendSelectors = [
+        'button[data-testid="send-button"]',
+        'button[data-testid="composer-submit-button"]',
+        'button[aria-label="Send prompt"]',
+        'button[aria-label="Send message"]',
+        'button[aria-label^="Send"]',
+        '[role="button"][aria-label^="Send"]'
+      ]
+      const scopes = [el.closest('form'), el.parentElement?.parentElement, document]
+        .filter((scope, index, all) => scope && all.indexOf(scope) === index)
+      let sendButton: HTMLElement | null = null
+      for (const selector of sendSelectors) {
+        for (const scope of scopes) {
+          const candidate = scope.querySelector<HTMLElement>(selector)
+          if (candidate && isElementReady(candidate) &&
+              !(candidate as HTMLButtonElement).disabled &&
+              candidate.getAttribute('aria-disabled') !== 'true') {
+            sendButton = candidate
+            break
+          }
+        }
+        if (sendButton) break
+      }
+      if (sendButton) {
+        sendButton.click()
+        submittedBy = ' + Send button'
+        await sleepMs(250)
+      } else if (autoSubmit) {
+        const sent = await submitInput(el)
+        submittedBy = sent ? ' + submit' : ' + Enter fallback'
+        await sleepMs(250)
+      }
+    } else if (autoSubmit) {
       const sent = await submitInput(el)
       if (isSearch && !sent) return { success: false, error: 'Search input filled, but no native form or search button could submit it' }
+      submittedBy = sent ? ' + submit' : ' + Enter'
     }
 
-    return { success: true, result: `Typed "${text}" into ${matched}${autoSubmit ? ' + Enter' : ''}` }
+    return { success: true, result: `Typed "${text}" into ${matched}${submittedBy}` }
   },
 
   async simulate_typing(args) {
