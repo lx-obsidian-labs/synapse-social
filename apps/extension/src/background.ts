@@ -226,14 +226,18 @@ async function nvidiaChat(
   }
   if (model.extraParams) Object.assign(body, model.extraParams)
   try {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-    if (endpoint.apiKey) headers.Authorization = `Bearer ${endpoint.apiKey}`
-    const res = await fetch(endpoint.url, {
+    // Build a native Headers instance rather than passing a plain object.
+    // This avoids RequestInit dictionary conversion issues in extension workers.
+    const requestHeaders = new Headers()
+    requestHeaders.set('Content-Type', 'application/json')
+    if (endpoint.apiKey) requestHeaders.set('Authorization', `Bearer ${endpoint.apiKey}`)
+    const requestInit: RequestInit = {
       method: 'POST',
-      headers,
+      headers: requestHeaders,
       body: JSON.stringify(body),
       signal: controller.signal,
-    })
+    }
+    const res = await fetch(endpoint.url, requestInit)
     clearTimeout(timer)
     if (!res.ok) {
       markModelFailed(model.name, res.status)
@@ -278,6 +282,8 @@ async function nvidiaChat(
   } catch (err) {
     clearTimeout(timer)
     const msg = err instanceof Error ? err.message : String(err)
+    const errorName = err instanceof Error ? err.name : 'UnknownError'
+    const isRequestInit = /RequestInit|headers.*property|property.*headers/i.test(msg)
     const is503 = msg.includes('503') || msg.includes('ResourceExhausted') || msg.includes('Too Many Requests')
     const isAbort = msg.includes('abort') || msg.includes('AbortError') || msg.includes('DOMException') || msg.includes('without reason')
     const isNetwork = msg.includes('Failed to fetch') || msg.includes('NetworkError') || msg.includes('network') || msg.includes('ECONN') || msg.includes('socket') || msg.includes('ERR_')
@@ -286,7 +292,13 @@ async function nvidiaChat(
     // endpoint and moves on to a working one instead of retrying it repeatedly.
     if (is503 || isAbort || isNetwork) markModelFailed(model.name, 503)
     const tag = is503 ? 'rate-limited' : isAbort ? 'timeout' : isNetwork ? 'network error' : 'network error'
-    const detail = isAbort ? `timed out after ${Math.round(timeoutMs / 1000)}s` : isNetwork ? 'network unreachable (Failed to fetch)' : msg.slice(0, 160)
+    const detail = isRequestInit
+      ? `Fetch request configuration error (${errorName}): ${msg.slice(0, 220)}`
+      : isAbort
+        ? `timed out after ${Math.round(timeoutMs / 1000)}s`
+        : isNetwork
+          ? `network unreachable (${errorName}: ${msg.slice(0, 180)})`
+          : `${errorName}: ${msg.slice(0, 220)}`
     console.error(`Model ${model.name} ${tag}:`, detail)
     return { success: false, error: `${model.name}: ${detail}` }
   }
