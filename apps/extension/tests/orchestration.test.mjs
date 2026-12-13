@@ -66,3 +66,22 @@ test('a unique Explore Vista label resolves inside a larger product card; ambigu
   assert.equal(resolveLink(links,'Explore Vista ↗').href, links[0].href)
   assert.equal(resolveLink([...links,{text:'Another product. Explore Vista ↗',href:'https://example.com/other'}],'Explore Vista'), null)
 })
+
+
+test('action parser accepts fenced JSON and preserves braces inside strings', () => {
+  const { parseAction } = require('../src/orchestration.js')
+  assert.deepEqual(parseAction('Here is the action:\n```json\n{"type":"type","target":"Message ChatGPT","value":"Plan {MVP} and v2"}\n```'), {
+    type:'type', target:'Message ChatGPT', value:'Plan {MVP} and v2'
+  })
+})
+test('action parser supports every implemented special action and rejects unknown types', () => {
+  const { parseAction } = require('../src/orchestration.js')
+  assert.deepEqual(parseAction('{"type":"media","target":"play","value":""}'), {type:'media',target:'play',value:''})
+  assert.deepEqual(parseAction('{"type":"login","target":"user@example.com","value":"secret"}'), {type:'login',target:'user@example.com',value:'secret'})
+  assert.equal(parseAction('{"type":"invented_action","target":"x"}'), null)
+  assert.equal(parseAction('[TOOL: unknown_tool: anything]'), null)
+})
+test('action parser ignores malformed and unrelated JSON before a valid action', () => {
+  const { parseAction } = require('../src/orchestration.js')
+  assert.deepEqual(parseAction('{"metadata":true}\n{"type":"wait","value":"1500"}'), {type:'wait',target:'',value:'1500'})
+})
