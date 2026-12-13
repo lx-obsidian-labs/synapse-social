@@ -1,29 +1,33 @@
 import { NextRequest } from "next/server"
 
-const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL
-const anonKey = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+const authUrl = process.env.NEON_AUTH_BASE_URL
+const dataApiUrl = process.env.NEON_DATA_API_URL
+const SESSION_COOKIE = "__Secure-neon-auth.session_token"
 
 export type AuthenticatedSession =
   | { userId: string; token: string }
   | { error: string; status: 401 | 503 }
 
 export async function getAuthenticatedSession(request: NextRequest): Promise<AuthenticatedSession> {
-  if (!supabaseUrl || !anonKey) return { error: "Supabase is not configured on the web server.", status: 503 }
-  const token = request.cookies.get("synapse-access-token")?.value
-  if (!token) return { error: "Authentication required.", status: 401 }
+  if (!authUrl || !dataApiUrl) return { error: "Neon Auth or Data API is not configured on the web server.", status: 503 }
+  const cookie = request.cookies.get(SESSION_COOKIE)?.value || request.cookies.get("neon-auth.session_token")?.value
+  if (!cookie) return { error: "Authentication required.", status: 401 }
   try {
-    const response = await fetch(supabaseUrl + "/auth/v1/user", {
-      headers: { apikey: anonKey, Authorization: "Bearer " + token },
+    const response = await fetch(`${authUrl}/get-session`, {
+      headers: { Cookie: `${SESSION_COOKIE}=${cookie}`, Origin: request.nextUrl.origin },
       cache: "no-store",
       signal: AbortSignal.timeout(10_000),
     })
     if (!response.ok) return { error: "Session expired. Sign in again.", status: 401 }
-    const user = await response.json()
-    if (typeof user?.id !== "string" || !user.id) return { error: "Session could not be verified.", status: 401 }
+    const data = await response.json()
+    const user = data?.user || data?.data?.user
+    const token = response.headers.get("set-auth-jwt")
+    if (typeof user?.id !== "string" || !user.id || !token) {
+      return { error: "Neon session could not be verified. Please sign in again.", status: 401 }
+    }
     return { userId: user.id, token }
   } catch {
-    return { error: "Authentication service is temporarily unavailable.", status: 503 }
+    return { error: "Neon authentication service is temporarily unavailable.", status: 503 }
   }
 }
 
@@ -33,17 +37,13 @@ export function hasTrustedRequestOrigin(request: NextRequest): boolean {
   try { return new URL(origin).origin === request.nextUrl.origin } catch { return false }
 }
 
-/** Consume the shared per-user NVIDIA quota. Fail closed if quota enforcement is unavailable. */
-export async function consumeAiQuota(userId: string): Promise<"allowed" | "limited" | "unavailable"> {
-  if (!supabaseUrl || !serviceRoleKey) return "unavailable"
+/** Consume the authenticated user's quota through Neon Data API and its RLS-aware function. */
+export async function consumeAiQuota(userId: string, token: string): Promise<"allowed" | "limited" | "unavailable"> {
+  if (!dataApiUrl) return "unavailable"
   try {
-    const response = await fetch(supabaseUrl + "/rest/v1/rpc/consume_nvidia_proxy_quota", {
+    const response = await fetch(`${dataApiUrl}/rpc/consume_ai_quota`, {
       method: "POST",
-      headers: {
-        apikey: serviceRoleKey,
-        Authorization: "Bearer " + serviceRoleKey,
-        "Content-Type": "application/json",
-      },
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ p_user_id: userId }),
       cache: "no-store",
       signal: AbortSignal.timeout(10_000),
@@ -54,4 +54,8 @@ export async function consumeAiQuota(userId: string): Promise<"allowed" | "limit
   } catch {
     return "unavailable"
   }
+}
+
+export function neonDataApiUrl() {
+  return dataApiUrl
 }
