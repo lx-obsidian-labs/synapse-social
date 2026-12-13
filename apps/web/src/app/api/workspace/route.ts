@@ -1,57 +1,46 @@
 import { NextRequest, NextResponse } from "next/server"
+import { getAuthenticatedSession, neonDataApiUrl } from "@/lib/server-session"
 
-const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL
-const anonKey = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-
-async function getSession(request: NextRequest) {
-  if (!supabaseUrl || !anonKey) return { error: "Supabase is not configured on the web server.", status: 503 as const }
-  const token = request.cookies.get("synapse-access-token")?.value
-  if (!token) return { error: "Authentication required.", status: 401 as const }
-  const response = await fetch(`${supabaseUrl}/auth/v1/user`, { headers: { apikey: anonKey, Authorization: `Bearer ${token}` }, cache: "no-store" })
-  if (!response.ok) return { error: "Session expired. Sign in again.", status: 401 as const }
-  const user = await response.json()
-  return { userId: String(user.id), token }
-}
-
-function headers(token: string) {
-  return { apikey: anonKey!, Authorization: `Bearer ${token}`, "Content-Type": "application/json" }
+function apiHeaders(token: string, extra: Record<string, string> = {}) {
+  return { Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...extra }
 }
 
 async function readTable(table: string, token: string, order: string) {
-  const response = await fetch(`${supabaseUrl}/rest/v1/${table}?select=*&order=${order}.desc`, { headers: headers(token), cache: "no-store" })
+  const base = neonDataApiUrl()
+  const response = await fetch(`${base}/${table}?select=*&order=${order}.desc`, {
+    headers: apiHeaders(token), cache: "no-store",
+  })
   if (!response.ok) throw new Error(`Could not load ${table} (${response.status}).`)
   return response.json()
 }
 
+async function upsert(table: string, rows: unknown[], token: string) {
+  if (!rows.length) return
+  const response = await fetch(`${neonDataApiUrl()}/${table}?on_conflict=id`, {
+    method: "POST",
+    headers: apiHeaders(token, { Prefer: "resolution=merge-duplicates,return=minimal" }),
+    body: JSON.stringify(rows), cache: "no-store",
+  })
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "")
+    throw new Error(`Could not save ${table} (${response.status}): ${detail.slice(0, 240)}`)
+  }
+}
+
 async function deleteMissing(table: string, ids: string[], userId: string, token: string) {
-  const safeIds = ids.map((id) => String(id)).filter((id) => /^[A-Za-z0-9_-]{1,100}$/.test(id))
+  const safeIds = ids.map(String).filter((id) => /^[A-Za-z0-9_-]{1,100}$/.test(id))
   const query = new URLSearchParams()
   query.set("user_id", "eq." + userId)
   query.set("id", safeIds.length ? "not.in.(" + safeIds.map((id) => '"' + id + '"').join(",") + ")" : "not.is.null")
-  const response = await fetch(`${supabaseUrl}/rest/v1/${table}?${query.toString()}`, {
+  const response = await fetch(`${neonDataApiUrl()}/${table}?${query}`, {
     method: "DELETE",
-    headers: { ...headers(token), Prefer: "return=minimal" },
-    cache: "no-store",
+    headers: apiHeaders(token, { Prefer: "return=minimal" }), cache: "no-store",
   })
   if (!response.ok) throw new Error(`Could not reconcile deleted ${table} records (${response.status}).`)
 }
 
-async function upsert(table: string, rows: unknown[], token: string) {
-  if (!rows.length) return
-  const response = await fetch(`${supabaseUrl}/rest/v1/${table}?on_conflict=id`, {
-    method: "POST",
-    headers: { ...headers(token), Prefer: "resolution=merge-duplicates,return=minimal" },
-    body: JSON.stringify(rows),
-    cache: "no-store",
-  })
-  if (!response.ok) {
-    const detail = await response.text().catch(() => "")
-    throw new Error(`Could not save ${table} (${response.status}): ${detail.slice(0, 300)}`)
-  }
-}
-
 export async function GET(request: NextRequest) {
-  const session = await getSession(request)
+  const session = await getAuthenticatedSession(request)
   if ("error" in session) return NextResponse.json({ error: session.error }, { status: session.status })
   try {
     const [agents, workflows, executions] = await Promise.all([
@@ -70,7 +59,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const session = await getSession(request)
+  const session = await getAuthenticatedSession(request)
   if ("error" in session) return NextResponse.json({ error: session.error }, { status: session.status })
   const body = await request.json().catch(() => null)
   if (!body || !Array.isArray(body.agents) || !Array.isArray(body.workflows) || !Array.isArray(body.executions)) {
