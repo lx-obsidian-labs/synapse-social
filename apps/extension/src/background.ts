@@ -183,7 +183,7 @@ const MODELS: SynapseModel[] = [
   // Compact fallback model to minimise browser action latency when Inkling is unavailable.
   { name: 'nvidia/nemotron-3.5-bolt-e4b', maxTokens: 2048, temperature: 0.2, topP: 0.9 },
   { name: 'nvidia/nemotron-3.5-lightning-30b-a3b', maxTokens: 2048, temperature: 0.2, topP: 0.9 },
-  { name: 'nvidia/nemotron-3-nano-30b-a3b', maxTokens: 2048, temperature: 0.2, topP: 0.9 },
+  { name: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', maxTokens: 2048, temperature: 0.6, topP: 0.95, vision: true },
   { name: 'nvidia/nemotron-3-ultra-550b-a55b', maxTokens: 4096, temperature: 0.6, topP: 0.95, thinking: true, reasoningBudget: 1024 },
   // Vision model: use only for screenshots, not ordinary page planning.
   { name: 'nvidia/nemotron-3.5-super-vl-120b-a12b', maxTokens: 2048, temperature: 0.2, topP: 0.9, vision: true },
