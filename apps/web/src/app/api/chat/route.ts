@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
     }
     if (totalChars > MAX_TOTAL_CHARS) return NextResponse.json({ error: "The conversation exceeds the 30,000 character limit." }, { status: 413 })
 
-    const quota = await consumeAiQuota(session.userId)
+    const quota = await consumeAiQuota(session.userId, session.token)
     if (quota === "unavailable") return NextResponse.json({ error: "AI quota service is unavailable. Please retry later." }, { status: 503 })
     if (quota === "limited") return NextResponse.json({ error: "You have reached the AI request limit. Please try again later." }, { status: 429 })
 
