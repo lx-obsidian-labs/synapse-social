@@ -1,49 +1,86 @@
 import { NextRequest, NextResponse } from "next/server"
 
+export const runtime = "nodejs"
+
+const MAX_MESSAGES = 20
+const MAX_MESSAGE_CHARS = 12000
+const MAX_TOTAL_CHARS = 30000
+
 export async function POST(req: NextRequest) {
   try {
-    const { messages } = await req.json()
+    const body = await req.json().catch(() => null)
+    const messages = body?.messages
 
-    if (!messages || !Array.isArray(messages) || messages.length === 0) {
-      return NextResponse.json({ error: "Messages array is required" }, { status: 400 })
+    if (!Array.isArray(messages) || messages.length === 0 || messages.length > MAX_MESSAGES) {
+      return NextResponse.json({ error: "Provide between 1 and 20 conversation messages." }, { status: 400 })
+    }
+
+    let totalChars = 0
+    for (const message of messages) {
+      if (!message || !["user", "assistant"].includes(message.role) || typeof message.content !== "string") {
+        return NextResponse.json({ error: "Each message must have a user or assistant role and text content." }, { status: 400 })
+      }
+      if (message.content.length > MAX_MESSAGE_CHARS) {
+        return NextResponse.json({ error: "A message exceeds the 12,000 character limit." }, { status: 413 })
+      }
+      totalChars += message.content.length
+    }
+    if (totalChars > MAX_TOTAL_CHARS) {
+      return NextResponse.json({ error: "The conversation exceeds the 30,000 character limit." }, { status: 413 })
     }
 
     const apiKey = process.env.NVIDIA_API_KEY
     if (!apiKey) {
-      return NextResponse.json({ error: "NVIDIA API key not configured" }, { status: 500 })
+      return NextResponse.json({ error: "NVIDIA API key is not configured on the server." }, { status: 503 })
     }
 
     const systemPrompt =
-      "You are Synapse, an AI assistant specialized in Facebook Page management. Help users create content, analyze performance, manage comments, and optimize their social media strategy. Be concise, practical, and data-driven. You have access to the user's Facebook Page data and can provide insights based on it."
+      "You are Synapse, an AI assistant inside an enterprise AI operations workspace. Help users plan, reason, draft, analyze, and complete clearly scoped tasks. Be concise, practical, and evidence-aware. Do not claim to have accessed private account data, browsed websites, called tools, executed browser actions, changed external systems, or verified facts unless the conversation explicitly provides that evidence. Distinguish known facts, assumptions, and recommendations. When working through a workflow step, complete only the requested step and provide a useful structured result."
 
-    const res = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: "meta/llama-3.1-8b-instruct",
-        messages: [
-          { role: "system", content: systemPrompt },
-          ...messages,
-        ],
-        max_tokens: 1024,
-        temperature: 0.7,
-      }),
-    })
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 45000)
+    let res: Response
+    try {
+      res = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model: process.env.NVIDIA_MODEL || "meta/llama-3.1-8b-instruct",
+          messages: [
+            { role: "system", content: systemPrompt },
+            ...messages.map((message: { role: "user" | "assistant"; content: string }) => ({
+              role: message.role,
+              content: message.content,
+            })),
+          ],
+          max_tokens: 1400,
+          temperature: 0.5,
+        }),
+        signal: controller.signal,
+      })
+    } finally {
+      clearTimeout(timeout)
+    }
 
     if (!res.ok) {
-      const errText = await res.text()
-      console.error("NVIDIA API error:", res.status, errText)
-      return NextResponse.json({ error: "AI response failed" }, { status: 502 })
+      console.error("NVIDIA API error:", res.status)
+      return NextResponse.json({ error: "The AI provider could not complete the request." }, { status: 502 })
     }
 
     const data = await res.json()
     const content = data.choices?.[0]?.message?.content?.trim() || ""
+    if (!content) {
+      return NextResponse.json({ error: "The AI provider returned an empty response." }, { status: 502 })
+    }
 
     return NextResponse.json({ content })
   } catch (err) {
+    if (err instanceof Error && err.name === "AbortError") {
+      return NextResponse.json({ error: "The AI request timed out. Try a shorter task or retry." }, { status: 504 })
+    }
     console.error("Chat API error:", err)
     return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }
