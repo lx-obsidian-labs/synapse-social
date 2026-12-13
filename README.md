@@ -37,7 +37,7 @@ pnpm test:extension
 
 These commands are defined in the root manifest; **passing results have not been established in this review**.
 
-## Architecture and security review
+## Optional web extraction engine\n\nSynapse can connect to the upstream [Scrapling](https://github.com/D4Vinci/Scrapling) MCP server through the local companion for HTTP fetching, JavaScript-rendered browsing and structured extraction. See [Scrapling integration and security guide](docs/scrapling-integration.md). This is an optional local integration foundation; it is not yet a hosted, always-on scraping service.\n\n## Architecture and security review
 
 - **Web:** Check authentication, data access, authorization and error states.
 - **Browser extension:** Inspect Manifest V3 permissions, content scripts, message validation and host access before distribution.
