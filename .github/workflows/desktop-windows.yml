@@ -1,0 +1,79 @@
+name: Synapse Windows Desktop
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/desktop/**"
+      - "apps/web/**"
+      - "package.json"
+      - "pnpm-workspace.yaml"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/desktop-windows.yml"
+  pull_request:
+    paths:
+      - "apps/desktop/**"
+      - "apps/web/**"
+      - "package.json"
+      - "pnpm-workspace.yaml"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/desktop-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: synapse-windows-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build Synapse web runtime
+        run: pnpm --filter synapse-web build
+      - name: Install isolated Electron packaging dependencies
+        run: npm install --prefix apps/desktop --no-audit --no-fund
+      - name: Package Windows x64 installer
+        run: npm --prefix apps/desktop run dist:win
+      - name: Verify installer output
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem "apps/desktop/dist/Synapse-AI-Setup-*-x64.exe" | Select-Object -First 1
+          if (-not $installer) { throw "Windows installer was not produced." }
+          if ($installer.Length -lt 20MB) { throw "Installer is unexpectedly small; inspect the packaged runtime." }
+          Get-FileHash $installer.FullName -Algorithm SHA256 | Format-List
+      - name: Upload Windows installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: synapse-ai-windows-x64
+          path: apps/desktop/dist/Synapse-AI-Setup-*-x64.exe
+          if-no-files-found: error
+          retention-days: 14
+      - name: Publish desktop test prerelease
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DESKTOP_VERSION: "0.1.0"
+        run: |
+          $tag = "v$env:DESKTOP_VERSION-desktop-test"
+          gh release view $tag --repo $env:GITHUB_REPOSITORY 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "Synapse AI $env:DESKTOP_VERSION — Windows test build" --notes "Windows x64 desktop test installer. This package contains the Synapse web runtime and Electron shell. Provider secrets are not embedded. Backend deployment and Supabase quota migration are still required for server-backed AI features." --prerelease
+            if ($LASTEXITCODE -ne 0) { throw "Could not create desktop prerelease." }
+          }
+          $installer = Get-ChildItem "apps/desktop/dist/Synapse-AI-Setup-*-x64.exe" | Select-Object -First 1
+          gh release upload $tag $installer.FullName --repo $env:GITHUB_REPOSITORY --clobber
+          if ($LASTEXITCODE -ne 0) { throw "Could not upload Windows installer." }
