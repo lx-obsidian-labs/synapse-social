@@ -2,8 +2,8 @@
 
 import { useState } from "react"
 import {
-  Activity, ArrowUpRight, Bot, ChevronDown, CircleHelp,
-  Cpu, FileText, Gauge, Globe2, LockKeyhole, Network, Paperclip,
+  Activity, ArrowUpRight, Bot, ChevronDown, HelpCircle,
+  Cpu, FileText, Gauge, Globe2, Lock, Network, Paperclip,
   PenSquare, Search, Send, ShieldCheck, Sparkles, Workflow, Zap
 } from "lucide-react"
 import { useAppStore } from "@/store"
