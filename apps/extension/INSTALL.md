@@ -15,7 +15,7 @@ Use a current Chromium browser with the Side Panel API (Chrome 116+).
 
 ## AI provider setup — important
 
-The public extension package contains no provider API key and has no shared Cloudflare/Supabase AI proxy. Synapse uses Bring Your Own Key (BYOK): every user must enter their own NVIDIA NIM API key. AI requests are sent directly from the extension to NVIDIA using that user's key.
+The public extension package contains no provider API key and has no shared Cloudflare/Supabase AI proxy. Synapse uses Bring Your Own Key (BYOK): every user must enter their own NVIDIA NIM API key. Inkling 2 Mini (`thinkingmachines/inkling-2-mini`) is the default model, served directly by NVIDIA NIM; Nemotron models remain available as fallbacks. AI requests are sent directly from the extension to NVIDIA using that user's key.
 
 To test extension AI features now:
 1. Open Synapse → Settings.
