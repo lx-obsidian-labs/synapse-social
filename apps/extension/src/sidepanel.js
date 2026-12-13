@@ -2395,10 +2395,19 @@ $('set-test').addEventListener('click', async () => {
       const ok = !!(res && res.success)
       if (ok) anyOk = true
       row.className = 'model-item ' + (ok ? 'ok' : 'err')
-      const st2 = row.querySelector('.model-state'); if (st2) st2.textContent = ok ? 'live' : String(res?.error || 'down').slice(0, 22)
+      const st2 = row.querySelector('.model-state')
+      const detail = String(res?.error || 'No response')
+      const reason = detail.includes(': ') ? detail.slice(detail.indexOf(': ') + 2) : detail
+      const code = reason.match(/\\b(401|403|404|408|429|500|502|503|504)\\b/)?.[1]
+      const label = ok ? 'live' : code === '401' ? '401 key' : code === '403' ? '403 access' : code === '404' ? '404 model' : code === '429' ? '429 limit' : code ? code + ' error' : reason.slice(0, 22)
+      if (st2) st2.textContent = label
+      row.title = ok ? 'Model responded successfully.' : detail
     } catch (e) {
       row.className = 'model-item err'
-      const st2 = row.querySelector('.model-state'); if (st2) st2.textContent = 'error'
+      const st2 = row.querySelector('.model-state')
+      const detail = String(e?.message || e || 'Connection test failed')
+      if (st2) st2.textContent = detail.slice(0, 22)
+      row.title = detail
     }
   }
   if (statusEl) {
