@@ -108,7 +108,6 @@ interface AppState {
   setSidebarOpen: (open: boolean) => void
 
   aiModel: string
-  apiKey: string
   theme: Theme
   notifications: boolean
   autoReply: boolean
@@ -116,7 +115,6 @@ interface AppState {
   brand: Brand
 
   setAiModel: (aiModel: string) => void
-  setApiKey: (apiKey: string) => void
   setTheme: (theme: Theme) => void
   setNotifications: (notifications: boolean) => void
   setAutoReply: (autoReply: boolean) => void
@@ -156,7 +154,6 @@ export const useAppStore = create<AppState>()(
       setSidebarOpen: (open) => set({ sidebarOpen: open }),
 
       aiModel: "meta/llama-3.1-8b-instruct",
-      apiKey: "",
       theme: "dark",
       notifications: true,
       autoReply: false,
@@ -164,7 +161,6 @@ export const useAppStore = create<AppState>()(
       brand: { name: "", niche: "", audience: "" },
 
       setAiModel: (aiModel) => set({ aiModel }),
-      setApiKey: (apiKey) => set({ apiKey }),
       setTheme: (theme) => set({ theme }),
       setNotifications: (notifications) => set({ notifications }),
       setAutoReply: (autoReply) => set({ autoReply }),
@@ -173,6 +169,12 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: "synapse-social-store",
+      version: 2,
+      migrate: (persistedState) => {
+        const safeState = { ...(persistedState as Record<string, unknown>) }
+        delete safeState.apiKey
+        return safeState as AppState
+      },
     }
   )
 )
