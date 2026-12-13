@@ -33,6 +33,7 @@ test('real extension library persists switches, filters and prepares browser tas
   page.on('pageerror', e => errors.push(e.message))
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.goto(`chrome-extension://${extensionId}/sidepanel.html`)
+  await expect(page.locator('#onboarding')).toHaveCount(0)
   await openSkills(page)
   await expect(page.locator('.skill-card')).toHaveCount(18)
   await page.locator('#skills-search').fill('grill')
