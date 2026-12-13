@@ -392,29 +392,8 @@ async function autoRecover(tool, error, historyMessages, rawContent) {
 // --- Action Planner: LLM returns exactly ONE Action per turn ---
 
 function parseAction(text) {
-  // Try JSON format: {"type":"click","target":"..."}
-  const jsonMatch = text.match(/\{[\s\S]*?"type"\s*:\s*"(click|type|navigate|scroll|wait|extract|observe|done|search|back|forward|key|select|check|upload|save|copy|find|reload|print|zoom|dismiss|iframe|data|parse|read|summarize|translate|contacts|tabs|export|clean|design|create_account|download_image|gmail)"[\s\S]*?\}/)
-  if (jsonMatch) {
-    try {
-      const parsed = JSON.parse(jsonMatch[0])
-      if (parsed.type) return { type: parsed.type, target: parsed.target || '', value: parsed.value || '' }
-    } catch {}
-  }
-  // Try simple format: ACTION: type | target | value
-  const simpleMatch = text.match(/ACTION:\s*(click|type|navigate|scroll|wait|extract|observe|done|search|back|forward|key|select|check|upload|save|copy|find|reload|print|zoom|dismiss|iframe|data|parse|read|summarize|translate|contacts|tabs|export|clean|design|create_account|download_image|gmail)\s*(?:\|\s*(.*?))?(?:\|\s*(.*))?$/im)
-  if (simpleMatch) {
-    return { type: simpleMatch[1], target: (simpleMatch[2] || '').trim(), value: (simpleMatch[3] || '').trim() }
-  }
-  // Try tool call format (compatibility)
-  const toolMatch = text.match(/\[TOOL:\s*(\w+)\s*:\s*(.*?)\]/i)
-  if (toolMatch) {
-    const tool = toolMatch[1].toLowerCase()
-    const args = toolMatch[2].split('|').map(s => s.trim())
-    const typeMap = { click_element: 'click', fill_input: 'type', simulate_typing: 'type', navigate_to: 'navigate', scroll_to_element: 'scroll', scroll_to_bottom: 'scroll', wait: 'wait', observe_page: 'observe', get_page_text: 'extract' }
-    return { type: typeMap[tool] || 'extract', target: args[0] || '', value: args[1] || '' }
-  }
-  return null
-}
+  return SynapseOrchestrator.parseAction(text)
+
 
 // --- Self-learning memory (persists across usages in chrome.storage.local) ---
 const MEMORY_KEY = 'synapse_memory_v1'
@@ -1595,20 +1574,29 @@ async function waitForChatResponse(maxMs = 120000) {
   const start = Date.now()
   let lastText = ''
   let stable = 0
+  let continuationClicks = 0
   while (Date.now() - start < maxMs) {
-    await sleep(1500)
+    await sleep(1200)
     const s = await observePage()
+    if (s.errors?.length) return false
     if (!s.streaming && !s.loading) {
-      const t = (s.textSummary || '').trim()
-      if (t && t === lastText) {
-        // Text stopped growing — may be a truncated ChatGPT reply with a
-        // "Continue generating" button. Resume it once, then keep waiting.
-        if (stable === 0) {
-          try {
-            const cont = await sendToBackground('TOOL_EXECUTE', { tool: 'find_and_click', args: ['Continue generating'] }, 8000)
-            if (cont && cont.success) { lastText = ''; stable = 0; continue }
-          } catch {}
+      const t = String(s.textSummary || '').trim()
+      const continueVisible = (s.buttons || []).some(button =>
+        /continue generating/i.test(String(button.text || button.label || button.ariaLabel || '')))
+      // Only click Continue when the current observation proves that the
+      // control is actually visible. Never probe-click a guessed label.
+      if (continueVisible && continuationClicks < 3) {
+        const clicked = await sendToBackground('TOOL_EXECUTE', {
+          tool: 'find_and_click', args: ['Continue generating']
+        }, 8000)
+        if (clicked?.success) {
+          continuationClicks++
+          lastText = ''
+          stable = 0
+          continue
         }
+      }
+      if (t && t === lastText) {
         if (++stable >= 2) return true
       } else {
         lastText = t
@@ -2168,7 +2156,13 @@ async function runAgentLoop(objective, initialUserMessage) {
     if (result.success && actionToRun.type === 'type' && isOnChatSite(agentContext.url)) {
       transition(AgentState.WAITING)
       setHudAction('⏳ READING FULL RESPONSE…')
-      await waitForChatResponse()
+      const responseComplete = await waitForChatResponse()
+      if (!responseComplete) {
+        addMessage('system', '⏳ Chat response did not reach a stable, verified completion state. The follow-up was not sent; inspect the open conversation and resume when generation has finished.')
+        scrollToBottom()
+        transition(AgentState.FAILED)
+        break
+      }
     }
    } catch (loopErr) {
     // Fatal AI configuration/provider failures must stop; re-observing the
