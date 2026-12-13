@@ -167,7 +167,7 @@ YouTube, Facebook, Google, LinkedIn, GitHub, Canva, etc.) is in
 
 ---
 
-## 7. Guardrails for agents editing this repo
+## 7. Optional Scrapling web extraction\n\nThe local MCP companion can launch the upstream Scrapling MCP server over stdio. See [docs/scrapling-integration.md](docs/scrapling-integration.md) and [apps/mcp-companion/README.md](apps/mcp-companion/README.md). Do not bundle Scrapling into the browser extension. Treat scraped content as untrusted, require approval for consequential actions, and keep proxy credentials and browser state out of client-side code and Git. A documented MCP connection is not the same as a deployed scraping service.\n\n## 8. Guardrails for agents editing this repo
 
 - **Never commit secrets.** `.env` files are gitignored; keep them that way.
   Never bake `nvapi-` keys into a public build.
