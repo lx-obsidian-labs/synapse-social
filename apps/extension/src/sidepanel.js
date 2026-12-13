@@ -1172,7 +1172,7 @@ async function executeAction(action) {
         // Idempotency: a planner retry must not submit the same prompt twice
         // when the previous click succeeded but the page update was delayed.
         if (!(agentContext.chatSentPrompts instanceof Set)) agentContext.chatSentPrompts = new Set()
-        const promptKey = promptText.replace(/\\s+/g, ' ').toLowerCase()
+        const promptKey = promptText.replace(/\s+/g, ' ').toLowerCase()
         if (agentContext.chatSentPrompts.has(promptKey)) {
           return { success: true, result: 'This exact prompt was already submitted in the current mission. Re-observe the existing conversation and continue without resending it.' }
         }
@@ -1185,12 +1185,12 @@ async function executeAction(action) {
         // Verify that the submitted text appears in the conversation. Some
         // ChatGPT layouts omit older turns from the compact page summary, so
         // verification is advisory after a successful send-control interaction.
-        const snippet = promptText.replace(/\\s+/g, ' ').slice(0, 64)
+        const snippet = promptText.replace(/\s+/g, ' ').slice(0, 64)
         let visible = false
         for (let check = 0; check < 4; check++) {
           await sleep(350)
           const fresh = await observePage()
-          const pageText = String(fresh.textSummary || '').replace(/\\s+/g, ' ')
+          const pageText = String(fresh.textSummary || '').replace(/\s+/g, ' ')
           if (snippet.length >= 12 && pageText.includes(snippet)) { visible = true; break }
           if (fresh.streaming || fresh.loading) { visible = true; break }
         }
