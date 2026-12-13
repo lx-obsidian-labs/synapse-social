@@ -3,11 +3,13 @@ on:
   push:
     paths:
       - 'apps/extension/**'
+      - 'apps/mcp-companion/**'
       - '.github/workflows/extension-ci.yml'
   workflow_dispatch:
   pull_request:
     paths:
       - 'apps/extension/**'
+      - 'apps/mcp-companion/**'
       - '.github/workflows/extension-ci.yml'
 permissions:
   contents: write
@@ -24,7 +26,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - name: Read extension version
-        run: node -e "require('fs').appendFileSync(process.env.GITHUB_ENV, 'EXT_VERSION=' + require('./manifest.json').version + '\n')"
+        run: node -e "require('fs').appendFileSync(process.env.GITHUB_ENV, 'EXT_VERSION=' + require('./manifest.json').version + '\\n')"
       - name: Check runtime versions
         run: |
           node --version
@@ -33,8 +35,6 @@ jobs:
       - name: Run deterministic browser-flow tests
         run: npm test
       - name: Build and package extension
-        env:
-          SUPABASE_PROXY_URL: https://fvfrbxyrlonmucyvzppk.supabase.co/functions/v1/nvidia-proxy
         run: npm run zip
       - name: Install browser test runtime
         run: npx playwright install --with-deps chromium
@@ -57,7 +57,7 @@ jobs:
         with:
           name: synapse-ai-v${{ env.EXT_VERSION }}-test
           path: apps/extension/synapse-ai-v${{ env.EXT_VERSION }}-test.zip
-          retention-days: 7
+          retention-days: 14
 
       - name: Package experimental MCP companion
         working-directory: .
@@ -74,13 +74,15 @@ jobs:
         with:
           name: synapse-mcp-companion-test
           path: synapse-mcp-companion-test.zip
-          retention-days: 7
+          retention-days: 14
 
       - name: Publish test prerelease
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           tag="v${EXT_VERSION}-test"
-          gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Synapse AI ${EXT_VERSION} — Test build" --notes "Chat-first interface with Chat, Tools and Settings only. In-app update checks, newer-release download notices and correct installed-version display in the popup. Direct-reply routing, bounded browser orchestration, observed-link search recovery, Chrome download-state verification and session-local lexical page retrieval. Unpacked updates require replacing files and reloading the extension. Skills are in Tools; external runtimes are not bundled." --prerelease
-          gh release upload "$tag" "synapse-ai-v${EXT_VERSION}-test.zip" ../../synapse-mcp-companion-test.zip --repo "$GITHUB_REPOSITORY" --clobber
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Synapse AI ${EXT_VERSION} — Test build" --notes "Synapse AI browser extension test package. No provider key is embedded. Configure a personal NVIDIA NIM key in extension Settings for AI testing; hosted proxy remains disabled until authenticated extension session handoff is complete. Unpacked updates require replacing files and reloading the extension. External MCP runtimes are not bundled." --prerelease
+          gh release upload "$tag" "apps/extension/synapse-ai-v${EXT_VERSION}-test.zip" "synapse-mcp-companion-test.zip" --repo "$GITHUB_REPOSITORY"
