@@ -1700,112 +1700,11 @@ html,body{width:100%;height:100%;overflow:hidden!important}
     <span class="footer-ver">Synapse v1.2.0</span>
   </div>
 
-  <!-- Onboarding -->
-  <div class="onboarding-overlay hidden" id="onboarding">
-    <div class="onboarding-card">
-      <div class="logo-area">
-        <div class="icon">🤖</div>
-        <h2>Welcome to Synapse <span class="pro-badge">PRO</span></h2>
-        <p>Synapse is an <strong>autonomous browser agent</strong> that observes any page, plans one action at a time, and executes it — navigating, filling forms, clicking, extracting data, and automating multi-step workflows across the web. Let's calibrate your creator profile so it sounds exactly like <strong>you</strong>.</p>
-      </div>
-
-      <div class="onboarding-steps" id="ob-steps">
-        <span class="dot active"></span>
-        <span class="dot"></span>
-        <span class="dot"></span>
-        <span class="dot"></span>
-        <span class="dot"></span>
-      </div>
-
-      <!-- Step 1: Basics -->
-      <div class="onboarding-step active" data-step="0">
-        <label>What's your page or brand name?</label>
-        <input type="text" id="ob-name" placeholder="e.g. Kairo Comedy" />
-        <label>What category best fits your content?</label>
-        <div class="opt-group" id="ob-category">
-          <button class="opt-btn" data-value="comedy"><span class="emoji">😂</span> Comedy</button>
-          <button class="opt-btn" data-value="education"><span class="emoji">📚</span> Education</button>
-          <button class="opt-btn" data-value="lifestyle"><span class="emoji">🌴</span> Lifestyle</button>
-          <button class="opt-btn" data-value="entertainment"><span class="emoji">🎬</span> Entertainment</button>
-          <button class="opt-btn" data-value="music"><span class="emoji">🎵</span> Music</button>
-          <button class="opt-btn" data-value="tech"><span class="emoji">💻</span> Technology</button>
-          <button class="opt-btn" data-value="business"><span class="emoji">💼</span> Business</option>
-          <button class="opt-btn" data-value="sports"><span class="emoji">🏀</span> Sports</button>
-          <button class="opt-btn" data-value="art"><span class="emoji">🎨</span> Art</button>
-          <button class="opt-btn" data-value="other"><span class="emoji">✨</span> Other</button>
-        </div>
-      </div>
-
-      <!-- Step 2: Voice & Audience -->
-      <div class="onboarding-step" data-step="1">
-        <label>Describe your brand voice</label>
-        <div class="opt-group" id="ob-voice">
-          <button class="opt-btn" data-value="funny">😂 Funny / Sarcastic</button>
-          <button class="opt-btn" data-value="professional">💼 Professional</button>
-          <button class="opt-btn" data-value="casual">👋 Casual / Friendly</button>
-          <button class="opt-btn" data-value="inspirational">🌟 Inspirational</button>
-          <button class="opt-btn" data-value="educational">📖 Educational</button>
-          <button class="opt-btn" data-value="energetic">⚡ Energetic</button>
-        </div>
-        <label>Who's your target audience?</label>
-        <textarea id="ob-audience" placeholder="e.g. Young adults 18-35 who love stand-up comedy, meme culture, and relatable humor about daily life"></textarea>
-      </div>
-
-      <!-- Step 3: Goals & Themes -->
-      <div class="onboarding-step" data-step="2">
-        <label>What are your main content goals?</label>
-        <div class="opt-group" id="ob-goals">
-          <button class="opt-btn" data-value="reach">📈 Reach more people</button>
-          <button class="opt-btn" data-value="engagement">💬 Increase engagement</button>
-          <button class="opt-btn" data-value="community">🤝 Build community</button>
-          <button class="opt-btn" data-value="entertain">🎭 Entertain</button>
-          <button class="opt-btn" data-value="educate">📚 Share knowledge</button>
-          <button class="opt-btn" data-value="sales">💰 Drive sales</button>
-        </div>
-        <label>What topics/themes do you usually post about?</label>
-        <textarea id="ob-themes" placeholder="e.g. Relatable skits, parody videos, daily life observations, trending topics with a comedic twist"></textarea>
-      </div>
-
-      <!-- Step 4: Platforms & Posting -->
-      <div class="onboarding-step" data-step="3">
-        <label>How often do you post?</label>
-        <div class="opt-group" id="ob-frequency">
-          <button class="opt-btn" data-value="daily">Daily</button>
-          <button class="opt-btn" data-value="few-week">Few times a week</button>
-          <button class="opt-btn" data-value="weekly">Weekly</button>
-          <button class="opt-btn" data-value="few-month">Few times a month</button>
-        </div>
-        <label>Any topics or content types you avoid?</label>
-        <textarea id="ob-avoid" placeholder="e.g. Political topics, overly promotional content, controversial humor"></textarea>
-        <div class="hint">This helps me stay on-brand and avoid what doesn't work for you.</div>
-      </div>
-
-      <!-- Step 5: Summary & Scan -->
-      <div class="onboarding-step" data-step="4">
-        <label>Your Creator Profile</label>
-        <div class="onboarding-summary" id="ob-summary"></div>
-        <div class="hint" style="margin-top:-4px;">
-          <strong>Quick start:</strong> (1) open any website · (2) tell Synapse what to do in plain language · (3) watch it work in the live HUD · (4) use <em>Tools</em> for one-click extractions. Hop to your Facebook page so I can match your style.
-        </div>
-      </div>
-
-      <div class="onboarding-nav">
-        <button class="btn btn-skip" id="ob-skip">Skip setup</button>
-        <div style="display:flex;gap:6px;">
-          <button class="btn btn-back" id="ob-back" style="display:none;">← Back</button>
-          <button class="btn btn-next" id="ob-next">Next →</button>
-          <button class="btn btn-finish" id="ob-finish" style="display:none;">🎭 Start Creating</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Profile Bar (shown after onboarding) -->
+  <!-- Optional saved creator profile context -->
   <div class="profile-bar" id="profile-bar" style="display:none;">
     <div class="avatar" id="prof-avatar">S</div>
     <span class="name" id="prof-name">Creator</span>
     <span class="tag" id="prof-tag">Comedy</span>
-    <button class="edit-btn" id="prof-edit">Edit</button>
   </div>
 
   <!-- Confirmation Dialog -->
