@@ -10,6 +10,7 @@ export function AgentsPage() {
   const agents = useAppStore((s) => s.agents)
   const setAgents = useAppStore((s) => s.setAgents)
   const workflows = useAppStore((s) => s.workflows)
+  const setWorkflows = useAppStore((s) => s.setWorkflows)
   const [selectedId, setSelectedId] = useState(agents[0]?.id || "")
   const [creating, setCreating] = useState(false)
   const [draftName, setDraftName] = useState("")
@@ -20,6 +21,7 @@ export function AgentsPage() {
   function update(patch: Partial<AgentProfile>) {
     if (!selected) return
     setAgents(agents.map((agent) => agent.id === selected.id ? { ...agent, ...patch } : agent))
+    if (patch.name && patch.name !== selected.name) setWorkflows(workflows.map((workflow) => workflow.agent === selected.name ? { ...workflow, agent: patch.name! } : workflow))
   }
 
   function createAgent() {
