@@ -1,60 +1,45 @@
 # Synapse AI — Installation
 
-Synapse AI is a Chrome/Edge browser extension that automates web pages with AI.
+Synapse AI is a Manifest V3 browser extension with a companion web workspace.
 
-## Install (from the downloaded ZIP)
+## Install the browser extension
 
-1. **Download** `synapse-ai-v1.4.1-test.zip` and **unzip** it. You'll get a folder
-   named `dist` (or `synapse-ai`) containing `manifest.json`.
-2. Open your browser's extensions page:
-   - Chrome: `chrome://extensions`
-   - Edge:   `edge://extensions`
-   - Brave:  `brave://extensions`
-3. Turn on **Developer mode** (top-right toggle).
-4. Click **Load unpacked** and select the unzipped folder (the one with
-   `manifest.json` inside).
-5. Pin **Synapse AI** to your toolbar and click it to open the side panel.
+1. Download the test ZIP from the latest successful Synapse Extension CI GitHub Actions run or its test prerelease.
+2. Extract the ZIP into a folder.
+3. Open chrome://extensions (Chrome), edge://extensions (Edge), or brave://extensions (Brave).
+4. Enable Developer mode.
+5. Select Load unpacked and choose the extracted folder containing manifest.json.
+6. Pin Synapse AI and open its side panel.
 
-The test package is configured for the hosted AI proxy. If the service is
-unavailable or rate-limited, open Settings to configure your own NVIDIA key.
+Use a current Chromium browser with the Side Panel API (Chrome 116+).
+
+## AI provider setup — important
+
+The public extension test package does not include an NVIDIA API key and does not enable the hosted NVIDIA proxy yet. The extension does not currently have the approved short-lived Supabase session handoff required by the secured proxy. Do not re-enable the proxy in public builds until that handoff has been implemented and tested.
+
+To test extension AI features now:
+1. Open Synapse → Settings.
+2. Add your own NVIDIA NIM API key from https://build.nvidia.com.
+3. Save it locally in the extension settings.
+4. Run a short chat and generation test.
+
+Your personal key stays in local browser extension storage and is not included in the ZIP. Do not use a shared company-wide key in an unmanaged browser profile. Production multi-user access requires the authenticated extension session handoff and server-side per-user quota controls.
+
+The Synapse web workspace uses a server-side NVIDIA key configured as NVIDIA_API_KEY; never expose it through a NEXT_PUBLIC_ variable.
 
 ## In-app updates
 
-Open **Settings → Synapse updates** to see the installed version and check for
-newer stable or test packages. Automatic checks are cached for six hours; the
-Check for updates button refreshes the check. A quiet download notice appears
-when a newer packaged release exists. Dismissing it keeps the download available
-in Settings.
+Open Settings → Synapse updates to see the installed version and check for newer stable or test packages. Automatic checks are cached for six hours; the Check for updates button refreshes the check.
 
-For an unpacked extension, extract the ZIP into your existing extension folder,
-click **Reload** at `chrome://extensions`, refresh the webpage and reopen Synapse.
-The app cannot replace its own installed files. Builds before 1.4.1 need this
-manual update once before they can show future in-app update notices.
+For an unpacked extension, download and extract the newer ZIP, replace the contents of the existing extension folder, click Reload at chrome://extensions, refresh the webpage and reopen Synapse. The extension cannot replace its own installed files.
 
 ## Skills Library and Studio
 
-Open **Tools → Workflow playbooks** to browse all 18 built-in adaptations. Enable a playbook
-to make its guidance available to relevant browser planning turns. Open its
-Studio to generate a text result or continue an interview. Browser workflows can
-be prepared in Chat for review before sending.
+Open Tools → Workflow playbooks to browse built-in adaptations. Enabling a playbook makes its guidance available to relevant browser planning turns. External runtimes are not installed simply by enabling a playbook; see the Skills Library guide.
 
-External runtimes (Orca, Antibrow, ScrapeGraph, Hyperframes and local CLIs) are
-not installed by enabling their playbooks. Each card explains its requirements.
-See [the Skills Library guide](../../docs/skills-library.md) for the included
-sources, execution boundaries and test scenarios.
+## Optional local MCP companion
 
-## Optional: use your own NVIDIA API key
-
-By default, Synapse routes AI requests through a secure hosted proxy, so you
-don't need a key. If you'd rather use your own NVIDIA NIM key (e.g. for higher
-limits), open the extension's **Settings** tab and paste your key. It's stored
-locally on your device and used instead of the hosted proxy.
-
-Get a free key at https://build.nvidia.com
-
-## Requirements
-
-- Google Chrome, Microsoft Edge, or a Chromium browser with the Side Panel opening API (v116+).
+The MCP companion runs locally and connects to user-approved MCP servers over stdio or Streamable HTTP. It is packaged separately and is not bundled into the browser extension. See the companion README and Scrapling integration guide.
 
 ## Support
 
