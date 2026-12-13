@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getAuthenticatedSession, hasTrustedRequestOrigin } from "@/lib/server-session"
+import { getAuthenticatedSession, hasTrustedRequestOrigin, consumeAiQuota } from "@/lib/server-session"
 
 export const runtime = "nodejs"
 const MAX_MESSAGES = 20
@@ -36,6 +36,10 @@ export async function POST(req: NextRequest) {
       totalChars += message.content.length
     }
     if (totalChars > MAX_TOTAL_CHARS) return NextResponse.json({ error: "The conversation exceeds the 30,000 character limit." }, { status: 413 })
+
+    const quota = await consumeAiQuota(session.userId)
+    if (quota === "unavailable") return NextResponse.json({ error: "AI quota service is unavailable. Please retry later." }, { status: 503 })
+    if (quota === "limited") return NextResponse.json({ error: "You have reached the AI request limit. Please try again later." }, { status: 429 })
 
     const apiKey = process.env.NVIDIA_API_KEY
     if (!apiKey) return NextResponse.json({ error: "NVIDIA API key is not configured on the server." }, { status: 503 })
