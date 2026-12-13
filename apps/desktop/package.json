@@ -1,0 +1,56 @@
+{
+  "name": "synapse-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Synapse AI desktop client by LX Obsidian Labs",
+  "main": "main.cjs",
+  "author": "LX Obsidian Labs",
+  "license": "UNLICENSED",
+  "scripts": {
+    "prepare:web": "node prepare-web.cjs",
+    "dev": "electron .",
+    "dist:win": "npm run prepare:web && electron-builder --win nsis --x64",
+    "dist:dir": "npm run prepare:web && electron-builder --dir"
+  },
+  "devDependencies": {
+    "electron": "^36.5.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "co.za.lxobsidian.synapse",
+    "productName": "Synapse AI",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "staging/web",
+        "to": "web",
+        "filter": ["**/*"]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "artifactName": "Synapse-AI-Setup-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Synapse AI"
+    }
+  }
+}
