@@ -88,4 +88,4 @@ jobs:
           set -euo pipefail
           tag="v${EXT_VERSION}-test"
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Synapse AI ${EXT_VERSION} — Test build" --notes "Synapse AI browser extension test package. No provider key is embedded. Configure a personal NVIDIA NIM key in extension Settings for AI testing; hosted proxy remains disabled until authenticated extension session handoff is complete. Unpacked updates require replacing files and reloading the extension. External MCP runtimes are not bundled." --prerelease
-          gh release upload "$tag" "apps/extension/synapse-ai-v${EXT_VERSION}-test.zip" "synapse-mcp-companion-test.zip" --repo "$GITHUB_REPOSITORY"
+          gh release upload "$tag" "apps/extension/synapse-ai-v${EXT_VERSION}-test.zip" "synapse-mcp-companion-test.zip" --repo "$GITHUB_REPOSITORY" --clobber
