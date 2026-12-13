@@ -13,6 +13,7 @@ import { WorkflowsPage } from "@/views/Workflows"
 import { AgentsPage } from "@/views/Agents"
 import { FloatingAssistant } from "@/components/floating-assistant"
 import { Onboarding } from "@/components/onboarding"
+import { AuthGate } from "@/components/auth-gate"
 import { useAppStore, type PageId } from "@/store"
 
 const pages: Record<PageId, React.ReactNode> = {
@@ -31,6 +32,7 @@ export default function App() {
   const currentPage = useAppStore((s) => s.currentPage)
 
   return (
+    <AuthGate>
     <SidebarProvider>
       <div className="flex min-h-screen">
         <AppSidebar />
@@ -46,5 +48,6 @@ export default function App() {
       <FloatingAssistant />
       <Onboarding />
     </SidebarProvider>
+    </AuthGate>
   )
 }
