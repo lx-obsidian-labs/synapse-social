@@ -6,7 +6,7 @@ import { fileURLToPath } from 'url'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
-// Load .env (if present) so NVIDIA_API_KEY / APP_URL can be supplied without
+// Load .env (if present) so APP_URL can be supplied without
 // exporting them in the shell. Values already in process.env win.
 try {
   const envPath = resolve(__dirname, '..', '..', '.env')
@@ -25,10 +25,6 @@ try {
 } catch { /* ignore missing/unreadable .env */ }
 
 const APP_URL = process.env.APP_URL || 'http://localhost:3000'
-const SUPABASE_PROXY_URL = process.env.SUPABASE_PROXY_URL || ''
-// For public distribution set SUPABASE_PROXY_URL so no secret is shipped inside
-// the extension. When a proxy URL is present the raw NVIDIA key is NEVER baked
-// in, even if it exists in .env — the proxy holds it server-side instead.
 const NVIDIA_API_KEY = '' // Never package an API key into a distributable extension.
 const isWatch = process.argv.includes('--watch')
 
@@ -63,7 +59,6 @@ function replacePlaceholder(content) {
   return content
     .replace(/__APP_URL__/g, APP_URL)
     .replace(/__NVIDIA_API_KEY__/g, NVIDIA_API_KEY)
-    .replace(/__SUPABASE_PROXY_URL__/g, SUPABASE_PROXY_URL)
 }
 
 function replaceAndWrite(srcPath, destPath) {
