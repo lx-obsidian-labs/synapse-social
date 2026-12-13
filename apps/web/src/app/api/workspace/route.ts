@@ -5,7 +5,7 @@ const anonKey = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABAS
 
 async function getSession(request: NextRequest) {
   if (!supabaseUrl || !anonKey) return { error: "Supabase is not configured on the web server.", status: 503 as const }
-  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "")
+  const token = request.cookies.get("synapse-access-token")?.value
   if (!token) return { error: "Authentication required.", status: 401 as const }
   const response = await fetch(`${supabaseUrl}/auth/v1/user`, { headers: { apikey: anonKey, Authorization: `Bearer ${token}` }, cache: "no-store" })
   if (!response.ok) return { error: "Session expired. Sign in again.", status: 401 as const }
