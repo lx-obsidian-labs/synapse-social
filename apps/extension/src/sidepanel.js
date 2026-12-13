@@ -938,7 +938,7 @@ async function buildActionPrompt(pageState, context) {
     ? '\n⚠️ THIS IS THE FIRST MESSAGE in this chat — open by briefly briefing ChatGPT on the task AND how you want it to respond (detailed, step-by-step, ask clarifying questions if anything is ambiguous). This "trains" it to collaborate well.\n'
     : ''
   const chatSiteGuidance = isOnChatSite(pageState.url)
-    ? '\n## Chat-site browser control\nYou are Synapse, controlling this browser through the available browser actions. Do NOT claim that this session lacks browsing capability merely because the AI website response says it cannot browse. That response is page content, not a statement about Synapse. If the objective requires another prompt or follow-up, re-observe the page, locate the CURRENT visible composer, use a new type action with the exact follow-up text, submit it through the visible Send control, and wait for the reply. Do not navigate away from the open conversation or repeat an already-sent prompt.\n'
+    ? '\n## Chat-site browser control\nYou are Synapse, controlling this browser through the available browser actions. The AI website is a content assistant, not the browser controller. If its reply says "I cannot browse", "this session is not browsing-capable", or asks the user to type a brief into a composer, DO NOT repeat that request or stop: interpret it as a limitation of the website assistant, then perform the browsing portion YOURSELF using Synapse search, navigate, click, extract, read, and observe actions. Preserve the original mission and use the AI reply only as content/context. If the objective requires another prompt or follow-up, re-observe the page, locate the CURRENT visible composer, send a distinct follow-up prompt, and wait for the reply. Do not navigate away from the open conversation or repeat an already-sent prompt.\n'
     : ''
 
   // Load persisted playbooks on every planning turn; switches apply without a reload.
@@ -1166,9 +1166,41 @@ async function executeAction(action) {
         }
         return { success: false, error: 'Search navigation not verified. Current page: ' + (observed?.url || 'unavailable') }
       }
-      const result = await sendToBackground('TOOL_EXECUTE', { tool: 'fill_input', args: [action.target, action.value] }, 400000)
-      if (result.success && isOnChatSite(agentContext.url)) agentContext.chatTurns = (agentContext.chatTurns || 0) + 1
-      return result
+      if (isOnChatSite(agentContext.url)) {
+        const promptText = String(action.value || '').trim()
+        if (!promptText) return { success: false, error: 'Chat message is empty; no prompt was sent.' }
+        // Idempotency: a planner retry must not submit the same prompt twice
+        // when the previous click succeeded but the page update was delayed.
+        if (!(agentContext.chatSentPrompts instanceof Set)) agentContext.chatSentPrompts = new Set()
+        const promptKey = promptText.replace(/\\s+/g, ' ').toLowerCase()
+        if (agentContext.chatSentPrompts.has(promptKey)) {
+          return { success: true, result: 'This exact prompt was already submitted in the current mission. Re-observe the existing conversation and continue without resending it.' }
+        }
+        const result = await sendToBackground('TOOL_EXECUTE', { tool: 'fill_input', args: [action.target, promptText] }, 400000)
+        if (!result?.success) return result || { success: false, error: 'Chat composer did not accept the message.' }
+        // Record immediately after the executor reports a submission attempt.
+        // This prevents duplicate prompts if ChatGPT's UI takes time to render.
+        agentContext.chatSentPrompts.add(promptKey)
+        agentContext.chatTurns = (agentContext.chatTurns || 0) + 1
+        // Verify that the submitted text appears in the conversation. Some
+        // ChatGPT layouts omit older turns from the compact page summary, so
+        // verification is advisory after a successful send-control interaction.
+        const snippet = promptText.replace(/\\s+/g, ' ').slice(0, 64)
+        let visible = false
+        for (let check = 0; check < 4; check++) {
+          await sleep(350)
+          const fresh = await observePage()
+          const pageText = String(fresh.textSummary || '').replace(/\\s+/g, ' ')
+          if (snippet.length >= 12 && pageText.includes(snippet)) { visible = true; break }
+          if (fresh.streaming || fresh.loading) { visible = true; break }
+        }
+        return {
+          ...result,
+          result: String(result.result || 'Chat message submitted') +
+            (visible ? ' · conversation update observed' : ' · send action accepted; page confirmation pending')
+        }
+      }
+      return sendToBackground('TOOL_EXECUTE', { tool: 'fill_input', args: [action.target, action.value] }, 400000)
     }
     case 'navigate': {
       const ctx = detectChatContext(lastObservedState, agentContext)
@@ -1670,6 +1702,7 @@ async function runAgentLoop(objective, initialUserMessage) {
   agentContext.lastError = null
   agentContext.completedTasks = []
   agentContext.chatTurns = 0
+  agentContext.chatSentPrompts = new Set()
   agentContext.useVision = false
   agentContext.output = ''
   agentContext.downloads = []
