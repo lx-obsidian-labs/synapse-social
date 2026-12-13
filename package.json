@@ -14,6 +14,8 @@
     "typecheck": "pnpm --filter synapse-web typecheck",
     "test": "pnpm --filter synapse-extension test",
     "test:extension": "pnpm --filter synapse-extension test",
-    "ship": "powershell -ExecutionPolicy Bypass -File scripts/ship.ps1"
+    "ship": "powershell -ExecutionPolicy Bypass -File scripts/ship.ps1",
+    "desktop:dev": "npm --prefix apps/desktop run dev",
+    "desktop:build": "npm --prefix apps/desktop run dist:win"
   }
 }
