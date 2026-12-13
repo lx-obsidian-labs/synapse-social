@@ -16,17 +16,28 @@
     element.hidden = !allowed;
     if (allowed) element.href = raw; else element.removeAttribute('href');
   }
-  async function check(force) {
+  async function check(force, downloadWhenAvailable = false) {
     $('update-check').disabled = true;
-    $('update-status').textContent = 'Checking releases…';
+    $('update-status').textContent = 'Checking GitHub releases…';
     try {
       const result = await chrome.runtime.sendMessage({ type:'CHECK_FOR_UPDATE', payload:{ force } });
       if (!result?.installedVersion) throw new Error(result?.error || 'Update check did not respond.');
       $('update-installed').textContent = 'Installed version ' + result.installedVersion;
       $('update-highlights').replaceChildren();
       for (const text of result.highlights || []) { const item = document.createElement('li'); item.textContent = text; $('update-highlights').append(item); }
-      $('update-status').textContent = result.error ? 'Could not refresh update status: ' + result.error : result.available ? 'Version ' + result.latestVersion + ' is available.' : 'No newer packaged release is available.';
+      $('update-status').textContent = result.error ? 'Could not refresh update status: ' + result.error : result.available ? 'Version ' + result.latestVersion + ' is available.' : 'You are running the latest packaged version.';
       safeLink($('update-download'), result.available ? result.downloadUrl : '');
+      if (!result.error && result.available && downloadWhenAvailable) {
+        if (!result.downloadUrl || !$('update-download').href) throw new Error('A valid extension download was not returned by GitHub.');
+        $('update-status').textContent = 'Version ' + result.latestVersion + ' found. Starting secure ZIP download…';
+        const downloadId = await chrome.downloads.download({
+          url: result.downloadUrl,
+          filename: 'Synapse/synapse-ai-v' + result.latestVersion + '.zip',
+          saveAs: true,
+          conflictAction: 'uniquify'
+        });
+        $('update-status').textContent = 'Update ZIP downloaded (download #' + downloadId + '). Extract it over your existing extension folder, then reload Synapse at chrome://extensions.';
+      }
       safeLink($('update-release'), result.releaseUrl);
       safeLink($('update-notice-download'), result.downloadUrl);
       const saved = await chrome.storage.local.get('synapse_update_dismissed');
@@ -37,7 +48,7 @@
     finally { $('update-check').disabled = false; }
   }
   $('update-installed').textContent = 'Installed version ' + chrome.runtime.getManifest().version;
-  $('update-check').addEventListener('click', () => check(true));
+  $('update-check').addEventListener('click', () => check(true, true));
   $('update-later').addEventListener('click', async () => {
     notice.hidden = true;
     try { await chrome.storage.local.set({synapse_update_dismissed:availableVersion}); } catch { /* settings still exposes the update */ }
