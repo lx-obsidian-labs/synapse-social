@@ -8,6 +8,7 @@ import { InboxPage } from "@/views/Inbox"
 import { InsightsPage } from "@/views/Insights"
 import { AIPage } from "@/views/AI"
 import { SettingsPage } from "@/views/Settings"
+import { NetworkPage } from "@/views/Network"
 import { FloatingAssistant } from "@/components/floating-assistant"
 import { Onboarding } from "@/components/onboarding"
 import { useAppStore, type PageId } from "@/store"
@@ -18,7 +19,7 @@ const pages: Record<PageId, React.ReactNode> = {
   inbox: <InboxPage />,
   insights: <InsightsPage />,
   ai: <AIPage />,
-  settings: <SettingsPage />,
+  settings: <SettingsPage />,\n  network: <NetworkPage />,
 }
 
 export default function App() {
