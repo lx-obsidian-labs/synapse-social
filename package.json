@@ -15,5 +15,5 @@
     "test": "pnpm --filter synapse-extension test",
     "test:extension": "pnpm --filter synapse-extension test",
     "ship": "powershell -ExecutionPolicy Bypass -File scripts/ship.ps1"
-  },
+  }
 }
