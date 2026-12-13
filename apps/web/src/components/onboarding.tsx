@@ -23,8 +23,6 @@ export function Onboarding() {
   const setOnboarded = useAppStore((s) => s.setOnboarded)
   const aiModel = useAppStore((s) => s.aiModel)
   const setAiModel = useAppStore((s) => s.setAiModel)
-  const apiKey = useAppStore((s) => s.apiKey)
-  const setApiKey = useAppStore((s) => s.setApiKey)
   const brand = useAppStore((s) => s.brand)
   const setBrand = useAppStore((s) => s.setBrand)
 
@@ -131,18 +129,10 @@ export function Onboarding() {
                   </SelectContent>
                 </Select>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="ob-key">API Key</Label>
-                <Input
-                  id="ob-key"
-                  type="password"
-                  placeholder="nvapi-..."
-                  value={apiKey}
-                  onChange={(e) => setApiKey(e.target.value)}
-                />
-                <p className="text-xs text-muted-foreground">
-                  AI calls use the NVIDIA NIM API. Leave the key empty to use the server default.
-                </p>
+              <div className="rounded-lg border border-blue-400/15 bg-blue-400/[.05] p-3">
+                <p className="text-xs font-medium text-blue-200">Secure AI configuration</p>
+                <p className="mt-1 text-xs leading-5 text-slate-500">The web app uses the NVIDIA API credential configured securely on the server. You do not need to paste a key into this browser.</p>
+              </div>
               </div>
             </div>
           )}
