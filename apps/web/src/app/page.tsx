@@ -10,6 +10,7 @@ import { AIPage } from "@/views/AI"
 import { SettingsPage } from "@/views/Settings"
 import { NetworkPage } from "@/views/Network"
 import { WorkflowsPage } from "@/views/Workflows"
+import { AgentsPage } from "@/views/Agents"
 import { FloatingAssistant } from "@/components/floating-assistant"
 import { Onboarding } from "@/components/onboarding"
 import { useAppStore, type PageId } from "@/store"
@@ -23,6 +24,7 @@ const pages: Record<PageId, React.ReactNode> = {
   settings: <SettingsPage />,
   network: <NetworkPage />,
   workflows: <WorkflowsPage />,
+  agents: <AgentsPage />,
 }
 
 export default function App() {
