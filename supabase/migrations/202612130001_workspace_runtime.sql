@@ -53,7 +53,7 @@ create table if not exists public.workflow_executions (
 
 create table if not exists public.workflow_execution_steps (
   id uuid primary key default gen_random_uuid(),
-  execution_id uuid not null references public.workflow_executions(id) on delete cascade,
+  execution_id uuid not null,
   user_id uuid not null references auth.users(id) on delete cascade,
   position integer not null check (position between 0 and 49),
   step_id text not null check (char_length(step_id) between 1 and 100),
