@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import {
-  Activity, ArrowUpRight, Bot, Check, ChevronDown, CircleHelp, Command,
+  Activity, ArrowUpRight, Bot, ChevronDown, CircleHelp,
   Cpu, FileText, Gauge, Globe2, LockKeyhole, Network, Paperclip,
   PenSquare, Search, Send, ShieldCheck, Sparkles, Workflow, Zap
 } from "lucide-react"
