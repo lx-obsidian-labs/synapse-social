@@ -6,7 +6,7 @@
 create extension if not exists pgcrypto;
 
 create table if not exists public.agent_profiles (
-  id uuid primary key default gen_random_uuid(),
+  id text primary key default gen_random_uuid()::text,
   user_id uuid not null references auth.users(id) on delete cascade,
   name text not null check (char_length(trim(name)) between 1 and 100),
   specialty text not null default '' check (char_length(specialty) <= 160),
@@ -36,7 +36,7 @@ create table if not exists public.workflow_definitions (
 create table if not exists public.workflow_executions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  workflow_id uuid,
+  workflow_id text,
   workflow_name text not null check (char_length(workflow_name) between 1 and 160),
   status text not null default 'running'
     check (status in ('running', 'completed', 'failed', 'stopped')),
@@ -53,7 +53,7 @@ create table if not exists public.workflow_executions (
 
 create table if not exists public.workflow_execution_steps (
   id uuid primary key default gen_random_uuid(),
-  execution_id uuid not null,
+  execution_id text not null,
   user_id uuid not null references auth.users(id) on delete cascade,
   position integer not null check (position between 0 and 49),
   step_id text not null check (char_length(step_id) between 1 and 100),
