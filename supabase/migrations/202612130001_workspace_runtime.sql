@@ -19,7 +19,7 @@ create table if not exists public.agent_profiles (
 );
 
 create table if not exists public.workflow_definitions (
-  id uuid primary key default gen_random_uuid(),
+  id text primary key default gen_random_uuid()::text,
   user_id uuid not null references auth.users(id) on delete cascade,
   name text not null check (char_length(trim(name)) between 1 and 160),
   description text not null default '' check (char_length(description) <= 2000),
@@ -34,7 +34,7 @@ create table if not exists public.workflow_definitions (
 );
 
 create table if not exists public.workflow_executions (
-  id uuid primary key default gen_random_uuid(),
+  id text primary key default gen_random_uuid()::text,
   user_id uuid not null references auth.users(id) on delete cascade,
   workflow_id text,
   workflow_name text not null check (char_length(workflow_name) between 1 and 160),
@@ -52,7 +52,7 @@ create table if not exists public.workflow_executions (
 );
 
 create table if not exists public.workflow_execution_steps (
-  id uuid primary key default gen_random_uuid(),
+  id text primary key default gen_random_uuid()::text,
   execution_id text not null,
   user_id uuid not null references auth.users(id) on delete cascade,
   position integer not null check (position between 0 and 49),
