@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react"
 import {
-  Activity, ArrowRight, Bot, CalendarClock, CheckCircle2, CircleAlert,
+  Activity, ArrowRight, Bot, CheckCircle2, AlertCircle,
   Clock3, Command, PlayCircle, Search, Workflow, Zap
 } from "lucide-react"
 import { useAppStore } from "@/store"
@@ -110,7 +110,7 @@ export function HomePage() {
           <Metric title="Configured agents" value={String(agents.length).padStart(2, "0")} detail={activeAgents.length + " enabled · " + (agents.length - activeAgents.length) + " paused"} icon={Bot} tone="bg-cyan-400/10 text-cyan-300" />
           <Metric title="Workflow templates" value={String(workflows.length).padStart(2, "0")} detail={runningWorkflows.length + " currently running"} icon={Workflow} tone="bg-blue-400/10 text-blue-300" />
           <Metric title="Completed runs" value={String(completedRuns.length).padStart(2, "0")} detail={executions.length + " total recorded executions"} icon={CheckCircle2} tone="bg-emerald-400/10 text-emerald-300" />
-          <Metric title="Failed runs" value={String(failedRuns.length + failedWorkflows.length).padStart(2, "0")} detail="Recorded failures requiring review" icon={CircleAlert} tone="bg-rose-400/10 text-rose-300" />
+          <Metric title="Failed runs" value={String(failedRuns.length + failedWorkflows.length).padStart(2, "0")} detail="Recorded failures requiring review" icon={AlertCircle} tone="bg-rose-400/10 text-rose-300" />
         </section>
 
         <section className="grid gap-4 2xl:grid-cols-[1.4fr_1fr]">
@@ -162,7 +162,7 @@ export function HomePage() {
             <div className="flex items-center justify-between"><div><div className="text-[10px] font-semibold uppercase tracking-[.17em] text-slate-500">Execution ledger</div><h2 className="mt-1 text-base font-semibold text-white">Recent workflow runs</h2></div><button onClick={() => setCurrentPage("workflows")} className="text-[11px] text-blue-300">View workflows <ArrowRight className="ml-1 inline" size={12}/></button></div>
             <div className="mt-4 divide-y divide-white/[.06]">
               {recentRuns.map((run) => <div key={run.id} className="flex items-center gap-3 py-3">
-                <span className={"flex h-8 w-8 shrink-0 items-center justify-center rounded-lg " + (run.status === "completed" ? "bg-emerald-400/10 text-emerald-300" : run.status === "failed" ? "bg-rose-400/10 text-rose-300" : "bg-slate-400/10 text-slate-300")}>{run.status === "completed" ? <CheckCircle2 size={15}/> : run.status === "failed" ? <CircleAlert size={15}/> : <Clock3 size={15}/>}</span>
+                <span className={"flex h-8 w-8 shrink-0 items-center justify-center rounded-lg " + (run.status === "completed" ? "bg-emerald-400/10 text-emerald-300" : run.status === "failed" ? "bg-rose-400/10 text-rose-300" : "bg-slate-400/10 text-slate-300")}>{run.status === "completed" ? <CheckCircle2 size={15}/> : run.status === "failed" ? <AlertCircle size={15}/> : <Clock3 size={15}/>}</span>
                 <div className="min-w-0 flex-1"><div className="truncate text-xs font-medium text-slate-200">{run.workflowName}</div><div className="mt-1 truncate text-[10px] text-slate-500">{run.summary || "No execution summary"} · {new Date(run.startedAt).toLocaleString()}</div></div>
                 <StatusPill status={run.status}/>
               </div>)}
