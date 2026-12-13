@@ -1653,10 +1653,10 @@ html,body{width:100%;height:100%;overflow:hidden!important}
     <div class="tab-content" id="tab-settings">
       <div class="settings-scroll">
         <div class="settings-card">
-          <div class="settings-title"><span>🔑</span> NVIDIA API Key</div>
-          <div class="settings-sub">Optional personal API key. Stored on this device; never included in the extension package.</div>
+          <div class="settings-title"><span>🔑</span> AI Providers · Bring Your Own Key</div>
+          <div class="settings-sub">Required for AI features. Add your own NVIDIA NIM API key. It is stored locally in this browser profile only, never uploaded to LX or bundled with Synapse. You pay NVIDIA directly for any usage.</div>
           <div class="set-row">
-            <input type="password" id="set-apikey" placeholder="nvapi-..." autocomplete="off" />
+            <input type="password" id="set-apikey" placeholder="Paste your NVIDIA NIM key (nvapi-…)" autocomplete="off" />
             <button class="btn btn-primary" id="set-apikey-save">Save</button>
           </div>
           <div class="set-status" id="set-apikey-status"></div>
@@ -1664,7 +1664,7 @@ html,body{width:100%;height:100%;overflow:hidden!important}
 
         <div class="settings-card">
           <div class="settings-title"><span>🛰️</span> Connection</div>
-          <div class="settings-sub">Verify the agent can reach the NVIDIA NIM API and see which models are live.</div>
+          <div class="settings-sub">Test your personal key against the supported NVIDIA NIM models. A successful test confirms that your key and at least one model are accessible.</div>
           <div class="set-row">
             <button class="btn btn-secondary" id="set-test">Test Connection</button>
             <span class="set-status" id="set-test-status"></span>
