@@ -33,44 +33,19 @@ interface SynapseMessage {
 
 const NVIDIA_API_URL = 'https://integrate.api.nvidia.com/v1/chat/completions'
 
-// Secure server-side proxy (Supabase Edge Function) that holds the NVIDIA key.
-// Injected at build time from .env (build.mjs replaces this placeholder). When
-// set, the extension calls the proxy WITHOUT shipping any API key, so it can be
-// distributed publicly. A per-device key (Settings) still overrides this and
-// calls NVIDIA directly.
-const SUPABASE_PROXY_URL = '__SUPABASE_PROXY_URL__'
-// Injected at build time from .env (build.mjs replaces this placeholder). Empty
-// at runtime means the extension was built without a key.
-const NVIDIA_API_KEY = '__NVIDIA_API_KEY__'
-
-// A per-device API key override stored in chrome.storage.local (set via the
-// Settings tab). When present the extension talks to NVIDIA directly with it.
+// BYOK is mandatory. Each user supplies their own NVIDIA NIM API key in
+// Settings. Keys are stored only in this browser profile via chrome.storage.local;
+// no shared Cloudflare/Supabase proxy or packaged provider credential is used.
 async function getUserApiKey(): Promise<string> {
   try {
     const r = await chrome.storage.local.get('synapse_api_key')
     return ((r && r.synapse_api_key) || '').trim()
-  } catch { /* storage unavailable */ }
-  return ''
+  } catch { return '' }
 }
 
-// True when a secure Supabase proxy URL was baked in at build time.
-function hasProxy(): boolean {
-  return /^https?:\/\//.test(SUPABASE_PROXY_URL)
-}
-
-// Decide how to reach the model:
-//  1. A per-device user key  -> call NVIDIA directly (Authorization header).
-//  2. A baked-in proxy URL   -> call the proxy (no key shipped).
-//  3. A baked-in NVIDIA key  -> call NVIDIA directly.
-//  4. Nothing                -> not configured.
 async function resolveEndpoint(): Promise<{ url: string; apiKey: string } | null> {
   const userKey = await getUserApiKey()
-  if (userKey) return { url: NVIDIA_API_URL, apiKey: userKey }
-  if (hasProxy()) return { url: SUPABASE_PROXY_URL, apiKey: '' }
-  if (NVIDIA_API_KEY && !NVIDIA_API_KEY.startsWith('__')) {
-    return { url: NVIDIA_API_URL, apiKey: NVIDIA_API_KEY }
-  }
-  return null
+  return userKey ? { url: NVIDIA_API_URL, apiKey: userKey } : null
 }
 
 // --- Side Panel ---
@@ -218,7 +193,7 @@ async function nvidiaChat(
 ): Promise<{ success: boolean; content?: string; error?: string }> {
   const endpoint = await resolveEndpoint()
   if (!endpoint) {
-    return { success: false, error: 'AI service not configured — add your NVIDIA API key in Settings' }
+    return { success: false, error: 'Add your personal NVIDIA API key in Settings → AI Providers before using Synapse AI.' }
   }
   if (!isModelAvailable(model.name)) {
     return { success: false, error: `${model.name}: skipped (rate-limited)` }
