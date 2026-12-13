@@ -12,7 +12,6 @@ import { NetworkPage } from "@/views/Network"
 import { WorkflowsPage } from "@/views/Workflows"
 import { AgentsPage } from "@/views/Agents"
 import { FloatingAssistant } from "@/components/floating-assistant"
-import { Onboarding } from "@/components/onboarding"
 import { AuthGate } from "@/components/auth-gate"
 import { useAppStore, type PageId } from "@/store"
 
@@ -46,7 +45,6 @@ export default function App() {
         </main>
       </div>
       <FloatingAssistant />
-      <Onboarding />
     </SidebarProvider>
     </AuthGate>
   )
