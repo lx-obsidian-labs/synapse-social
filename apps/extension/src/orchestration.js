@@ -50,7 +50,74 @@
     }
     stop() { this.stopped = true; }
   }
-  const api = { route, artworkGoal, delegatesToChat, RunBudget, RunLimitError };
+
+  // Parse one model action without greedy-regex truncation. Model output may be
+  // fenced, contain explanatory text, or include braces inside JSON strings.
+  const ACTION_TYPES = new Set([
+    'click','type','navigate','scroll','wait','extract','observe','done','search',
+    'back','forward','key','select','check','upload','save','copy','find','reload',
+    'print','zoom','dismiss','iframe','data','parse','read','summarize','translate',
+    'contacts','tabs','export','clean','design','login','create_account',
+    'download_image','gmail','media'
+  ]);
+  function parseAction(raw) {
+    const text = String(raw || '').replace(/\u0000/g, '').trim();
+    if (!text) return null;
+    const candidates = [];
+    // Prefer fenced JSON blocks, then scan for balanced object boundaries.
+    for (const match of text.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)) candidates.push(match[1]);
+    candidates.push(text);
+    for (const candidate of candidates) {
+      for (let i = 0; i < candidate.length; i++) {
+        if (candidate[i] !== '{') continue;
+        let depth = 0, quoted = false, escaped = false;
+        for (let j = i; j < candidate.length; j++) {
+          const ch = candidate[j];
+          if (quoted) {
+            if (escaped) escaped = false;
+            else if (ch === '\\') escaped = true;
+            else if (ch === '"') quoted = false;
+            continue;
+          }
+          if (ch === '"') quoted = true;
+          else if (ch === '{') depth++;
+          else if (ch === '}' && --depth === 0) {
+            try {
+              const value = JSON.parse(candidate.slice(i, j + 1));
+              if (value && typeof value === 'object' && !Array.isArray(value) &&
+                  typeof value.type === 'string' && ACTION_TYPES.has(value.type)) {
+                return {
+                  type: value.type,
+                  target: value.target == null ? '' : String(value.target),
+                  value: value.value == null ? '' : String(value.value)
+                };
+              }
+            } catch {}
+            break;
+          }
+        }
+      }
+    }
+    // Backward-compatible compact action syntax. Unknown tool names are
+    // rejected; silently converting them to "extract" can cause false progress.
+    const simple = text.match(/ACTION:\s*([a-z_]+)\s*(?:\|\s*([^|\n]*))?(?:\|\s*([\s\S]*))?/i);
+    if (simple) {
+      const type = simple[1].toLowerCase();
+      if (ACTION_TYPES.has(type)) return { type, target: (simple[2] || '').trim(), value: (simple[3] || '').trim() };
+    }
+    const tool = text.match(/\[TOOL:\s*(\w+)\s*:\s*([\s\S]*?)\]/i);
+    if (tool) {
+      const args = tool[2].split('|').map(part => part.trim());
+      const map = { click_element:'click', fill_input:'type', simulate_typing:'type',
+        navigate_to:'navigate', scroll_to_element:'scroll', scroll_to_bottom:'scroll',
+        wait:'wait', observe_page:'observe', get_page_text:'extract' };
+      const type = map[tool[1].toLowerCase()];
+      if (type) return { type, target: args[0] || '', value: args[1] || '' };
+    }
+    return null;
+  }
+
+  const api = { route, artworkGoal, delegatesToChat, parseAction, RunBudget, RunLimitError };
   root.SynapseOrchestrator = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(globalThis);
