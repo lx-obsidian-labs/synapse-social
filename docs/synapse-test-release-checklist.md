@@ -10,7 +10,7 @@ A test package is accepted only when web TypeScript typecheck and production bui
 
 ## Required environment
 
-Web server: SUPABASE_URL, SUPABASE_ANON_KEY (or supported public anon key), NVIDIA_API_KEY (server-only; never prefix with NEXT_PUBLIC_).
+Web server: SUPABASE_URL, SUPABASE_ANON_KEY (or supported public anon key), SUPABASE_SERVICE_ROLE_KEY (server-only for the shared AI quota RPC), NVIDIA_API_KEY (server-only; never prefix with NEXT_PUBLIC_). Apply the NVIDIA quota migration before enabling AI routes; these routes fail closed when quota enforcement is unavailable.
 
 Supabase Edge Function: NVIDIA_API_KEY, SUPABASE_SERVICE_ROLE_KEY, ALLOWED_ORIGINS. Apply migrations in order, including workspace and NVIDIA proxy security migrations. Deploy NVIDIA proxy with default JWT verification enabled; never use --no-verify-jwt.
 
