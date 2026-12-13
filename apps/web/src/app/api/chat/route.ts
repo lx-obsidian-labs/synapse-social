@@ -5,11 +5,19 @@ export const runtime = "nodejs"
 const MAX_MESSAGES = 20
 const MAX_MESSAGE_CHARS = 12000
 const MAX_TOTAL_CHARS = 30000
+const ALLOWED_MODELS = new Set([
+  "meta/llama-3.1-8b-instruct",
+  "meta/llama-3.3-70b-instruct",
+  "meta/llama-3.2-11b-vision-instruct",
+  "meta/llama-3.2-90b-vision-instruct",
+  "nvidia/nemotron-3-ultra-550b-a55b",
+])
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => null)
     const messages = body?.messages
+    const requestedModel = typeof body?.model === "string" && ALLOWED_MODELS.has(body.model) ? body.model : null
 
     if (!Array.isArray(messages) || messages.length === 0 || messages.length > MAX_MESSAGES) {
       return NextResponse.json({ error: "Provide between 1 and 20 conversation messages." }, { status: 400 })
@@ -48,7 +56,7 @@ export async function POST(req: NextRequest) {
           Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
-          model: process.env.NVIDIA_MODEL || "meta/llama-3.1-8b-instruct",
+          model: requestedModel || process.env.NVIDIA_MODEL || "meta/llama-3.1-8b-instruct",
           messages: [
             { role: "system", content: systemPrompt },
             ...messages.map((message: { role: "user" | "assistant"; content: string }) => ({
