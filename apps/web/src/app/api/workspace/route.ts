@@ -17,8 +17,8 @@ function headers(token: string) {
   return { apikey: anonKey!, Authorization: `Bearer ${token}`, "Content-Type": "application/json" }
 }
 
-async function readTable(table: string, token: string) {
-  const response = await fetch(`${supabaseUrl}/rest/v1/${table}?select=*&order=updated_at.desc`, { headers: headers(token), cache: "no-store" })
+async function readTable(table: string, token: string, order: string) {
+  const response = await fetch(`${supabaseUrl}/rest/v1/${table}?select=*&order=${order}.desc`, { headers: headers(token), cache: "no-store" })
   if (!response.ok) throw new Error(`Could not load ${table} (${response.status}).`)
   return response.json()
 }
