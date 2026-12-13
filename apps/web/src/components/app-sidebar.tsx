@@ -19,7 +19,8 @@ const navItems: { id: PageId; label: string; icon: React.ReactNode }[] = [
   { id: "inbox", label: "Inbox", icon: <MessageSquare size={20} /> },
   { id: "insights", label: "Analytics", icon: <BarChart3 size={20} /> },
   { id: "ai", label: "Agents & AI", icon: <Bot size={20} /> },
-  { id: "workflows", label: "Workflows", icon: <Workflow size={20} /> },\n  { id: "network", label: "Network Intelligence", icon: <Network size={20} /> },
+  { id: "workflows", label: "Workflows", icon: <Workflow size={20} /> },
+  { id: "network", label: "Network Intelligence", icon: <Network size={20} /> },
   { id: "settings", label: "Settings", icon: <Settings size={20} /> },
 ]
 
