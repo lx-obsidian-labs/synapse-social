@@ -173,7 +173,7 @@ export const useAppStore = create<AppState>()(
       migrate: (persistedState) => {
         const safeState = { ...(persistedState as Record<string, unknown>) }
         delete safeState.apiKey
-        return safeState as AppState
+        return safeState as unknown as AppState
       },
     }
   )
