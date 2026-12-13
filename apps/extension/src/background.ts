@@ -177,7 +177,10 @@ interface SynapseModel {
 const MODELS: SynapseModel[] = [
   // Free Endpoint models listed in NVIDIA's API catalog (October 2026).
   // Actual access is account-specific; HTTP 400/403/404/410 skips a model.
-  // Compact agent model first to minimise browser action latency.
+  // Default agent model: Inkling 2 Mini via NVIDIA NIM.
+  // NVIDIA's hosted endpoint accepts this exact model ID and supports reasoning/tool calls.
+  { name: 'thinkingmachines/inkling-2-mini', maxTokens: 4096, temperature: 1, topP: 1, extraParams: { reasoning_effort: 'high' } },
+  // Compact fallback model to minimise browser action latency when Inkling is unavailable.
   { name: 'nvidia/nemotron-3.5-bolt-e4b', maxTokens: 2048, temperature: 0.2, topP: 0.9 },
   { name: 'nvidia/nemotron-3.5-lightning-30b-a3b', maxTokens: 2048, temperature: 0.2, topP: 0.9 },
   { name: 'nvidia/nemotron-3-nano-30b-a3b', maxTokens: 2048, temperature: 0.2, topP: 0.9 },
