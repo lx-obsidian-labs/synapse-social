@@ -2,28 +2,22 @@
 
 import { useMemo, useState } from "react"
 import {
-  Activity, ArrowRight, Bell, Bot, CheckCircle2, ChevronDown, CircleDollarSign,
-  Clock3, Command, MessageSquare, Search, ShieldCheck, Sparkles,
-  TrendingUp, Workflow, Zap
+  Activity, ArrowRight, Bot, CalendarClock, CheckCircle2, CircleAlert,
+  Clock3, Command, PlayCircle, Search, Workflow, Zap
 } from "lucide-react"
-import { useAppStore, mockComments, mockPosts, mockInsights } from "@/store"
+import { useAppStore } from "@/store"
 
 const panel = "rounded-2xl border border-white/[0.08] bg-[#0D1728]/90 shadow-[0_12px_40px_-22px_rgba(0,0,0,.8)]"
 const muted = "text-slate-400"
-const routeNodes = [
-  { name: "Intake", x: 10, top: "18%" },
-  { name: "Classify", x: 34, top: "18%" },
-  { name: "Execute", x: 58, top: "18%" },
-  { name: "Review", x: 82, top: "18%" },
-]
-const activityBars = [18, 24, 20, 31, 28, 43, 36, 51, 42, 57, 49, 64, 52, 72, 60, 78, 68, 86, 73, 92, 78, 88, 70, 96]
 
-function Metric({ title, value, detail, icon: Icon, accent }: { title: string; value: string; detail: string; icon: React.ElementType; accent: string }) {
+function Metric({ title, value, detail, icon: Icon, tone }: {
+  title: string; value: string; detail: string; icon: React.ElementType; tone: string
+}) {
   return (
     <div className={panel + " p-4 md:p-5"}>
       <div className="flex items-center justify-between gap-3">
         <span className="text-xs font-medium text-slate-400">{title}</span>
-        <span className={"flex h-9 w-9 items-center justify-center rounded-xl " + accent}><Icon size={17} /></span>
+        <span className={"flex h-9 w-9 items-center justify-center rounded-xl " + tone}><Icon size={17} /></span>
       </div>
       <div className="mt-3 text-2xl font-semibold tracking-tight text-white">{value}</div>
       <div className="mt-1 text-[11px] text-slate-500">{detail}</div>
@@ -31,18 +25,58 @@ function Metric({ title, value, detail, icon: Icon, accent }: { title: string; v
   )
 }
 
+function StatusPill({ status }: { status: string }) {
+  const styles: Record<string, string> = {
+    ready: "border-blue-400/20 bg-blue-400/10 text-blue-300",
+    running: "border-cyan-400/20 bg-cyan-400/10 text-cyan-300",
+    completed: "border-emerald-400/20 bg-emerald-400/10 text-emerald-300",
+    failed: "border-rose-400/20 bg-rose-400/10 text-rose-300",
+    stopped: "border-slate-400/20 bg-slate-400/10 text-slate-300",
+  }
+  return <span className={"rounded-full border px-2 py-1 text-[9px] font-medium capitalize " + (styles[status] || styles.ready)}>{status}</span>
+}
+
 export function HomePage() {
   const setCurrentPage = useAppStore((s) => s.setCurrentPage)
   const agents = useAppStore((s) => s.agents)
-  const activeAgentCount = agents.filter((agent) => agent.active).length
-  const [period, setPeriod] = useState("Last 7 days")
+  const workflows = useAppStore((s) => s.workflows)
+  const executions = useAppStore((s) => s.executions)
   const [query, setQuery] = useState("")
-  const pending = useMemo(() => mockComments.filter((comment) => !comment.resolved), [])
-  const scheduled = useMemo(() => mockPosts.filter((post) => post.status === "scheduled" || post.status === "draft"), [])
-  const approvals = pending.slice(0, 3)
-  const searchTerm = query.trim().toLowerCase()
-  const filteredApprovals = approvals.filter((item) => (item.author + " " + item.content).toLowerCase().includes(searchTerm))
-  const visibleAgents = agents.filter((agent) => (agent.name + " " + agent.specialty).toLowerCase().includes(searchTerm))
+  const activeAgents = agents.filter((agent) => agent.active)
+  const runningWorkflows = workflows.filter((workflow) => workflow.status === "running")
+  const failedWorkflows = workflows.filter((workflow) => workflow.status === "failed")
+  const completedRuns = executions.filter((run) => run.status === "completed")
+  const failedRuns = executions.filter((run) => run.status === "failed")
+  const search = query.trim().toLowerCase()
+
+  const recentRuns = useMemo(
+    () => [...executions].sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime()).slice(0, 6),
+    [executions]
+  )
+  const visibleWorkflows = workflows.filter((item) => (item.name + " " + item.description + " " + item.agent).toLowerCase().includes(search))
+  const visibleAgents = agents.filter((item) => (item.name + " " + item.specialty).toLowerCase().includes(search))
+
+  const runActivity = useMemo(() => {
+    const now = new Date()
+    return Array.from({ length: 7 }, (_, index) => {
+      const day = new Date(now)
+      day.setHours(0, 0, 0, 0)
+      day.setDate(day.getDate() - (6 - index))
+      const next = new Date(day)
+      next.setDate(next.getDate() + 1)
+      const count = executions.filter((run) => {
+        const started = new Date(run.startedAt).getTime()
+        return started >= day.getTime() && started < next.getTime()
+      }).length
+      return { label: day.toLocaleDateString(undefined, { weekday: "short" }), count }
+    })
+  }, [executions])
+  const maxActivity = Math.max(1, ...runActivity.map((day) => day.count))
+
+  const workflowProgress = (steps: { status: string }[]) => {
+    if (!steps.length) return 0
+    return Math.round((steps.filter((step) => step.status === "completed").length / steps.length) * 100)
+  }
 
   return (
     <div className="-m-6 min-h-screen bg-[#080E1A] px-4 py-5 text-slate-100 sm:px-6 lg:px-8">
@@ -54,102 +88,96 @@ export function HomePage() {
               Synapse AI <span className="text-slate-600">/</span> Workspace overview
             </div>
             <h1 className="text-2xl font-semibold tracking-tight text-white md:text-[30px]">AI Workflow Command Center</h1>
-            <p className={"mt-1 text-sm " + muted}>Monitor agents, workflows, approvals and network operations from one place.</p>
+            <p className={"mt-1 text-sm " + muted}>Live workspace state for agents, workflows and execution history.</p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <label className="flex min-w-0 items-center gap-2 rounded-xl border border-white/10 bg-[#0D1728] px-3 py-2.5 sm:w-[290px]">
               <Search size={15} className="shrink-0 text-slate-500" />
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search workflows, agents..." className="w-full bg-transparent text-xs text-slate-200 outline-none placeholder:text-slate-600" />
-              <kbd className="hidden rounded border border-white/10 px-1.5 py-0.5 text-[10px] text-slate-500 sm:block">⌘ K</kbd>
+              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search workflows, agents..." className="w-full bg-transparent text-xs text-slate-200 outline-none placeholder:text-slate-600" />
             </label>
             <button onClick={() => setCurrentPage("ai")} className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 px-4 py-2.5 text-xs font-semibold text-white shadow-lg shadow-blue-950/40 transition hover:brightness-110">
               <Command size={14} /> Open AI Console <ArrowRight size={14} />
-            </button>
-            <button aria-label="Notifications" className="relative hidden h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#0D1728] text-slate-300 sm:flex">
-              <Bell size={16} /><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-cyan-300" />
             </button>
           </div>
         </header>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs text-slate-400"><Activity size={14} className="text-emerald-300" /> Workspace snapshot <span className="text-slate-600">·</span> Demo data until live integrations are connected</div>
-          <button onClick={() => setCurrentPage("settings")} className="inline-flex items-center gap-1 text-xs text-blue-300 hover:text-blue-200">Configure workspace <ArrowRight size={13} /></button>
+          <div className="flex items-center gap-2 text-xs text-slate-400"><Activity size={14} className="text-emerald-300" /> Local workspace telemetry <span className="text-slate-600">·</span> Counts update from saved app state</div>
+          <button onClick={() => setCurrentPage("settings")} className="inline-flex items-center gap-1 text-xs text-blue-300 hover:text-blue-200">Workspace settings <ArrowRight size={13} /></button>
         </div>
 
         <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <Metric title="Social reach" value={(mockInsights.reach / 1000).toFixed(1) + "K"} detail="Sample connected-channel metric" icon={TrendingUp} accent="bg-blue-400/10 text-blue-300" />
-          <Metric title="Engagement" value={(mockInsights.engagement / 1000).toFixed(1) + "K"} detail="Sample interaction volume" icon={Zap} accent="bg-violet-400/10 text-violet-300" />
-          <Metric title="Pending approvals" value={String(pending.length).padStart(2, "0")} detail="Items awaiting human review" icon={ShieldCheck} accent="bg-amber-400/10 text-amber-300" />
-          <Metric title="Active agents" value={String(activeAgentCount).padStart(2, "0")} detail="Configured agent profiles" icon={Bot} accent="bg-cyan-400/10 text-cyan-300" />
+          <Metric title="Configured agents" value={String(agents.length).padStart(2, "0")} detail={activeAgents.length + " enabled · " + (agents.length - activeAgents.length) + " paused"} icon={Bot} tone="bg-cyan-400/10 text-cyan-300" />
+          <Metric title="Workflow templates" value={String(workflows.length).padStart(2, "0")} detail={runningWorkflows.length + " currently running"} icon={Workflow} tone="bg-blue-400/10 text-blue-300" />
+          <Metric title="Completed runs" value={String(completedRuns.length).padStart(2, "0")} detail={executions.length + " total recorded executions"} icon={CheckCircle2} tone="bg-emerald-400/10 text-emerald-300" />
+          <Metric title="Failed runs" value={String(failedRuns.length + failedWorkflows.length).padStart(2, "0")} detail="Recorded failures requiring review" icon={CircleAlert} tone="bg-rose-400/10 text-rose-300" />
         </section>
 
-        <section className="grid gap-4 2xl:grid-cols-[1.65fr_1fr]">
+        <section className="grid gap-4 2xl:grid-cols-[1.4fr_1fr]">
           <div className={panel + " p-4 md:p-5"}>
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div><div className="text-[10px] font-semibold uppercase tracking-[.17em] text-slate-500">Orchestration</div><h2 className="mt-1 text-base font-semibold text-white">Workflow routing map</h2><p className="mt-1 text-xs text-slate-500">Illustrative execution paths · live orchestration telemetry not connected</p></div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/15 bg-emerald-400/[.07] px-2.5 py-1 text-[10px] text-emerald-300"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300" /> Preview</span>
+              <div><div className="text-[10px] font-semibold uppercase tracking-[.17em] text-slate-500">Execution telemetry</div><h2 className="mt-1 text-base font-semibold text-white">Run activity · last 7 days</h2><p className="mt-1 text-xs text-slate-500">Calculated from saved workflow execution timestamps.</p></div>
+              <span className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] text-slate-400">{executions.length} recorded runs</span>
             </div>
-            <div className="relative mt-7 h-[230px] overflow-hidden rounded-xl border border-white/[.05] bg-[#091222] px-3">
-              <div className="absolute inset-0 opacity-30" style={{ backgroundImage: "radial-gradient(rgba(105,145,210,.5) 0.7px, transparent 0.7px)", backgroundSize: "13px 13px" }} />
-              <svg viewBox="0 0 800 220" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
-                <defs>
-                  <linearGradient id="flowA" x1="0" x2="1"><stop offset="0%" stopColor="#3987ff" stopOpacity=".25"/><stop offset="55%" stopColor="#8b5cf6" stopOpacity=".9"/><stop offset="100%" stopColor="#3b82f6" stopOpacity=".35"/></linearGradient>
-                  <linearGradient id="flowB" x1="0" x2="1"><stop offset="0%" stopColor="#22d3ee" stopOpacity=".12"/><stop offset="100%" stopColor="#22d3ee" stopOpacity=".7"/></linearGradient>
-                </defs>
-                <path d="M35 74 C150 74 160 50 270 74 S390 98 500 74 S650 45 765 74" stroke="url(#flowA)" strokeWidth="20" fill="none" opacity=".5"/>
-                <path d="M35 74 C150 74 160 50 270 74 S390 98 500 74 S650 45 765 74" stroke="#9b7bff" strokeWidth="2" fill="none"/>
-                <path d="M35 132 C150 132 160 154 270 132 S390 110 500 132 S650 160 765 132" stroke="url(#flowB)" strokeWidth="17" fill="none" opacity=".55"/>
-                <path d="M35 132 C150 132 160 154 270 132 S390 110 500 132 S650 160 765 132" stroke="#22d3ee" strokeWidth="2" fill="none"/>
-                {[45,270,500,755].map((x) => <g key={x}><circle cx={x} cy="74" r="8" fill="#8b5cf6" opacity=".95"/><circle cx={x} cy="132" r="6" fill="#22d3ee" opacity=".95"/><circle cx={x} cy="74" r="16" fill="none" stroke="#8b5cf6" strokeOpacity=".25"/></g>)}
-              </svg>
-              <div className="absolute inset-x-4 top-4 flex justify-between">
-                {routeNodes.map((node, index) => <div key={node.name} className="z-10 flex w-[22%] flex-col items-center gap-2"><span className="rounded-lg border border-white/10 bg-[#111d31] px-2.5 py-2 text-[10px] font-medium text-slate-200 shadow-lg sm:text-xs">{node.name}</span><span className="text-[9px] text-slate-500">{["Trigger","Intent","Tool call","Human gate"][index]}</span></div>)}
-              </div>
-              <div className="absolute bottom-4 left-4 flex flex-wrap gap-4 text-[10px] text-slate-400"><span className="flex items-center gap-1.5"><i className="h-1.5 w-4 rounded-full bg-violet-400"/> Primary path</span><span className="flex items-center gap-1.5"><i className="h-1.5 w-4 rounded-full bg-cyan-400"/> Review path</span></div>
-              <div className="absolute bottom-4 right-4 rounded-lg border border-emerald-400/20 bg-emerald-400/10 px-2 py-1 text-[10px] text-emerald-300">Human approval gate</div>
+            <div className="mt-6 flex h-[170px] items-end gap-2 border-b border-white/[.07] pb-2">
+              {runActivity.map((day) => <div key={day.label} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2">
+                <span className="text-[10px] tabular-nums text-slate-400">{day.count || ""}</span>
+                <div title={day.count + " runs"} className="w-full max-w-[54px] rounded-t-md bg-gradient-to-t from-blue-700 to-cyan-400 transition-all" style={{ height: day.count ? Math.max(8, (day.count / maxActivity) * 100) + "%" : "3px", opacity: day.count ? 1 : .22 }} />
+                <span className="text-[9px] text-slate-500">{day.label}</span>
+              </div>)}
             </div>
-            <div className="mt-4 grid grid-cols-3 gap-2">
-              {[["Workflow templates","Explore reusable flows"],["Agent orchestration","Coordinate task execution"],["Network routing","Manage outbound routes"]].map(([title, desc], index) => <button key={title} onClick={() => setCurrentPage(index === 2 ? "network" : "workflows")} className="rounded-xl border border-white/[.07] bg-white/[.025] p-3 text-left transition hover:border-blue-400/30 hover:bg-blue-400/[.05]"><div className="text-[11px] font-medium text-slate-200">{title}</div><div className="mt-1 hidden text-[10px] text-slate-500 sm:block">{desc}</div></button>)}
-            </div>
+            {executions.length === 0 && <p className="mt-3 text-center text-[11px] text-slate-500">No executions recorded yet. Launch a workflow to start building real activity history.</p>}
           </div>
 
           <div className={panel + " p-4 md:p-5"}>
-            <div className="flex items-center justify-between"><div><div className="text-[10px] font-semibold uppercase tracking-[.17em] text-slate-500">Human in the loop</div><h2 className="mt-1 text-base font-semibold text-white">Approval queue <span className="ml-1 text-xs text-slate-500">{approvals.length}</span></h2></div><button onClick={() => setCurrentPage("inbox")} className="text-[11px] text-blue-300 hover:text-blue-200">View all <ArrowRight className="ml-1 inline" size={12}/></button></div>
-            <div className="mt-4 space-y-2">
-              {filteredApprovals.map((item, index) => <div key={item.id} className="flex items-center gap-3 rounded-xl border border-white/[.06] bg-white/[.025] p-3"><div className={"flex h-9 w-9 shrink-0 items-center justify-center rounded-xl " + (index === 0 ? "bg-violet-400/10 text-violet-300" : "bg-blue-400/10 text-blue-300")}><MessageSquare size={16}/></div><div className="min-w-0 flex-1"><div className="truncate text-xs font-medium text-slate-200">{item.author}</div><div className="mt-1 truncate text-[10px] text-slate-500">{item.content}</div></div><span className="shrink-0 rounded-full bg-amber-400/10 px-2 py-1 text-[9px] text-amber-300">Review</span></div>)}
-              {filteredApprovals.length === 0 && <div className="rounded-xl border border-dashed border-white/10 p-5 text-center text-xs text-slate-500">{searchTerm ? "No approval matches your search." : "No pending approvals."}</div>}
+            <div className="flex items-center justify-between gap-3"><div><div className="text-[10px] font-semibold uppercase tracking-[.17em] text-slate-500">Workflow monitor</div><h2 className="mt-1 text-base font-semibold text-white">Pipeline status</h2></div><button onClick={() => setCurrentPage("workflows")} className="text-[11px] text-blue-300 hover:text-blue-200">Open workflows <ArrowRight className="ml-1 inline" size={12}/></button></div>
+            <div className="mt-4 space-y-4">
+              {visibleWorkflows.slice(0, 5).map((workflow) => {
+                const progress = workflowProgress(workflow.steps)
+                return <div key={workflow.id}>
+                  <div className="flex items-center justify-between gap-2"><span className="truncate text-xs font-medium text-slate-200">{workflow.name}</span><StatusPill status={workflow.status}/></div>
+                  <div className="mt-1.5 flex items-center justify-between gap-2 text-[10px] text-slate-500"><span className="truncate">{workflow.agent}</span><span>{progress}%</span></div>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[.07]"><div className="h-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-300" style={{width: progress + "%"}}/></div>
+                </div>
+              })}
+              {visibleWorkflows.length === 0 && <p className="py-6 text-center text-xs text-slate-500">{search ? "No workflows match this search." : "No workflows configured yet."}</p>}
             </div>
-            <div className="mt-4 rounded-xl border border-blue-400/10 bg-blue-400/[.05] p-3"><div className="flex items-center gap-2 text-xs font-medium text-blue-200"><ShieldCheck size={14}/> Human approval required</div><p className="mt-1 text-[10px] leading-5 text-slate-500">Sensitive actions should pause for review before an agent executes them.</p></div>
-            <div className="mt-4 flex items-center justify-between border-t border-white/[.06] pt-4"><span className="text-[10px] text-slate-500">Pending social replies</span><span className="text-sm font-semibold text-white">{pending.length}</span></div>
           </div>
         </section>
 
-        <section className="grid gap-4 xl:grid-cols-[1.15fr_1fr_1fr]">
+        <section className="grid gap-4 xl:grid-cols-[1fr_1.25fr]">
           <div className={panel + " p-4 md:p-5"}>
-            <div className="flex items-center justify-between"><div><div className="text-[10px] font-semibold uppercase tracking-[.17em] text-slate-500">Runtime</div><h2 className="mt-1 text-base font-semibold">Agent health</h2></div><button onClick={() => setCurrentPage("agents")} className="text-[11px] text-blue-300">Manage <ArrowRight className="ml-1 inline" size={12}/></button></div>
-            <div className="mt-4 space-y-4">{visibleAgents.map((agent) => <div key={agent.id} className="flex items-center gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/[.07] bg-white/[.035] text-blue-300"><Bot size={16}/></span><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2"><span className="truncate text-xs font-medium">{agent.name}</span><span className={"text-[10px] " + (agent.active ? "text-emerald-300" : "text-slate-500")}>{agent.active ? "Enabled" : "Paused"}</span></div><div className="mt-1 text-[10px] text-slate-500">{agent.specialty}</div></div></div>)}{visibleAgents.length===0&&<p className="py-3 text-center text-xs text-slate-500">No configured agents match this search.</p>}<p className="border-t border-white/[.06] pt-3 text-[9px] text-slate-600">Configuration status only · runtime health checks not connected</p></div>
-            <p className="mt-4 border-t border-white/[.06] pt-3 text-[9px] text-slate-600">Illustrative agent roster · runtime health checks not connected</p>
-          </div>
-
-          <div className={panel + " p-4 md:p-5"}>
-            <div className="flex items-center justify-between"><div><div className="text-[10px] font-semibold uppercase tracking-[.17em] text-slate-500">Operations</div><h2 className="mt-1 text-base font-semibold">System alerts</h2></div><span className="rounded-full bg-slate-700/50 px-2 py-1 text-[9px] text-slate-400">Preview</span></div>
+            <div className="flex items-center justify-between"><div><div className="text-[10px] font-semibold uppercase tracking-[.17em] text-slate-500">Agent fleet</div><h2 className="mt-1 text-base font-semibold text-white">Configured agents</h2></div><button onClick={() => setCurrentPage("agents")} className="text-[11px] text-blue-300">Manage <ArrowRight className="ml-1 inline" size={12}/></button></div>
             <div className="mt-4 space-y-3">
-              <div className="flex gap-3 rounded-xl border border-amber-400/10 bg-amber-400/[.04] p-3"><Clock3 size={15} className="mt-0.5 shrink-0 text-amber-300"/><div><div className="text-xs font-medium text-slate-200">{scheduled.length} content items need attention</div><div className="mt-1 text-[10px] text-slate-500">Drafts and scheduled posts in the sample workspace.</div></div></div>
-              <div className="flex gap-3 rounded-xl border border-cyan-400/10 bg-cyan-400/[.04] p-3"><Activity size={15} className="mt-0.5 shrink-0 text-cyan-300"/><div><div className="text-xs font-medium text-slate-200">Network telemetry unavailable</div><div className="mt-1 text-[10px] text-slate-500">Connect a gateway to enable measured health alerts.</div></div></div>
-              <div className="flex gap-3 rounded-xl border border-emerald-400/10 bg-emerald-400/[.04] p-3"><CheckCircle2 size={15} className="mt-0.5 shrink-0 text-emerald-300"/><div><div className="text-xs font-medium text-slate-200">Workspace UI operational</div><div className="mt-1 text-[10px] text-slate-500">Dashboard preview is available.</div></div></div>
+              {visibleAgents.slice(0, 5).map((agent) => <div key={agent.id} className="flex items-center gap-3 rounded-xl border border-white/[.06] bg-white/[.025] p-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cyan-400/10 text-cyan-300"><Bot size={16}/></span>
+                <div className="min-w-0 flex-1"><div className="truncate text-xs font-medium text-slate-200">{agent.name}</div><div className="mt-1 truncate text-[10px] text-slate-500">{agent.specialty}</div></div>
+                <span className={"text-[10px] " + (agent.active ? "text-emerald-300" : "text-slate-500")}>{agent.active ? "Enabled" : "Paused"}</span>
+              </div>)}
+              {visibleAgents.length === 0 && <p className="py-6 text-center text-xs text-slate-500">{search ? "No agents match this search." : "No agents configured yet."}</p>}
             </div>
           </div>
 
           <div className={panel + " p-4 md:p-5"}>
-            <div className="flex items-center justify-between"><div><div className="text-[10px] font-semibold uppercase tracking-[.17em] text-slate-500">Usage analytics</div><h2 className="mt-1 text-base font-semibold">Cost pulse</h2></div><button onClick={() => setPeriod(period === "Last 7 days" ? "Last 30 days" : "Last 7 days")} className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2 py-1.5 text-[10px] text-slate-400">{period}<ChevronDown size={12}/></button></div>
-            <div className="mt-5 flex items-end justify-between"><div><div className="text-2xl font-semibold text-white">—</div><div className="mt-1 text-[10px] text-slate-500">Usage cost not connected</div></div><div className="rounded-lg bg-violet-400/10 p-2 text-violet-300"><CircleDollarSign size={18}/></div></div>
-            <div className="mt-5 flex h-[94px] items-end gap-1.5">{activityBars.map((height, index) => <div key={index} className="flex-1 rounded-t-sm bg-gradient-to-t from-blue-700/70 to-violet-400/80 opacity-80" style={{height: height + "%"}}/>)}</div>
-            <div className="mt-2 flex justify-between text-[9px] text-slate-600"><span>Mon</span><span>Wed</span><span>Fri</span><span>Sun</span></div>
-            <div className="mt-4 rounded-lg border border-white/[.06] bg-white/[.025] p-3 text-[10px] leading-5 text-slate-500">Activity bars are decorative preview data. Connect model and provider billing to display real spend.</div>
+            <div className="flex items-center justify-between"><div><div className="text-[10px] font-semibold uppercase tracking-[.17em] text-slate-500">Execution ledger</div><h2 className="mt-1 text-base font-semibold text-white">Recent workflow runs</h2></div><button onClick={() => setCurrentPage("workflows")} className="text-[11px] text-blue-300">View workflows <ArrowRight className="ml-1 inline" size={12}/></button></div>
+            <div className="mt-4 divide-y divide-white/[.06]">
+              {recentRuns.map((run) => <div key={run.id} className="flex items-center gap-3 py-3">
+                <span className={"flex h-8 w-8 shrink-0 items-center justify-center rounded-lg " + (run.status === "completed" ? "bg-emerald-400/10 text-emerald-300" : run.status === "failed" ? "bg-rose-400/10 text-rose-300" : "bg-slate-400/10 text-slate-300")}>{run.status === "completed" ? <CheckCircle2 size={15}/> : run.status === "failed" ? <CircleAlert size={15}/> : <Clock3 size={15}/>}</span>
+                <div className="min-w-0 flex-1"><div className="truncate text-xs font-medium text-slate-200">{run.workflowName}</div><div className="mt-1 truncate text-[10px] text-slate-500">{run.summary || "No execution summary"} · {new Date(run.startedAt).toLocaleString()}</div></div>
+                <StatusPill status={run.status}/>
+              </div>)}
+              {recentRuns.length === 0 && <div className="flex flex-col items-center justify-center py-9 text-center"><span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-blue-400/10 text-blue-300"><PlayCircle size={19}/></span><p className="text-xs font-medium text-slate-300">No workflow runs yet</p><p className="mt-1 max-w-xs text-[10px] leading-5 text-slate-500">Your completed and failed executions will appear here after the first run.</p><button onClick={() => setCurrentPage("workflows")} className="mt-3 text-[11px] text-blue-300">Explore workflows <ArrowRight className="ml-1 inline" size={12}/></button></div>}
+            </div>
           </div>
         </section>
 
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[.07] pt-4 text-[9px] tracking-wide text-slate-600"><span>LX OBSIDIAN LABS · SYNAPSE AI</span><span>COMMAND CENTER PREVIEW · LIVE PROVIDER TELEMETRY NOT CONNECTED</span></footer>
+        <section className="grid gap-3 sm:grid-cols-3">
+          <button onClick={() => setCurrentPage("workflows")} className="group rounded-xl border border-white/[.08] bg-[#0D1728] p-4 text-left transition hover:border-blue-400/30"><div className="flex items-center gap-2 text-blue-300"><Workflow size={16}/><span className="text-xs font-semibold text-slate-200">Build a workflow</span></div><p className="mt-2 text-[10px] leading-5 text-slate-500">Compose reusable multi-step processes and assign an agent.</p><ArrowRight className="mt-3 text-slate-500 transition group-hover:translate-x-1 group-hover:text-blue-300" size={15}/></button>
+          <button onClick={() => setCurrentPage("agents")} className="group rounded-xl border border-white/[.08] bg-[#0D1728] p-4 text-left transition hover:border-blue-400/30"><div className="flex items-center gap-2 text-cyan-300"><Bot size={16}/><span className="text-xs font-semibold text-slate-200">Configure an agent</span></div><p className="mt-2 text-[10px] leading-5 text-slate-500">Tune specialist instructions and enable or pause agents.</p><ArrowRight className="mt-3 text-slate-500 transition group-hover:translate-x-1 group-hover:text-cyan-300" size={15}/></button>
+          <button onClick={() => setCurrentPage("ai")} className="group rounded-xl border border-white/[.08] bg-[#0D1728] p-4 text-left transition hover:border-blue-400/30"><div className="flex items-center gap-2 text-violet-300"><Zap size={16}/><span className="text-xs font-semibold text-slate-200">Run an AI task</span></div><p className="mt-2 text-[10px] leading-5 text-slate-500">Open the console and start a focused task with your AI assistant.</p><ArrowRight className="mt-3 text-slate-500 transition group-hover:translate-x-1 group-hover:text-violet-300" size={15}/></button>
+        </section>
+
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[.07] pt-4 text-[9px] tracking-wide text-slate-600"><span>LX OBSIDIAN LABS · SYNAPSE AI</span><span>Workspace data is stored locally until live integrations are connected.</span></footer>
       </div>
     </div>
   )
