@@ -14,11 +14,11 @@ import {
 import { useAppStore, type PageId } from "@/store"
 
 const navItems: { id: PageId; label: string; icon: React.ReactNode }[] = [
-  { id: "home", label: "Home", icon: <Home size={20} /> },
-  { id: "create", label: "Create", icon: <PenSquare size={20} /> },
+  { id: "home", label: "Overview", icon: <Home size={20} /> },
+  { id: "create", label: "Content Studio", icon: <PenSquare size={20} /> },
   { id: "inbox", label: "Inbox", icon: <MessageSquare size={20} /> },
-  { id: "insights", label: "Insights", icon: <BarChart3 size={20} /> },
-  { id: "ai", label: "AI Assistant", icon: <Bot size={20} /> },
+  { id: "insights", label: "Analytics", icon: <BarChart3 size={20} /> },
+  { id: "ai", label: "Agents & AI", icon: <Bot size={20} /> },
   { id: "network", label: "Network Intelligence", icon: <Network size={20} /> },
   { id: "settings", label: "Settings", icon: <Settings size={20} /> },
 ]
@@ -62,7 +62,7 @@ export function AppSidebar() {
           {open && (
             <div className="flex flex-1 flex-col">
               <span className="text-sm font-medium">Nathan</span>
-              <span className="text-xs text-muted-foreground">Page Admin</span>
+              <span className="text-xs text-muted-foreground">Workspace Admin</span>
             </div>
           )}
           {open && (
