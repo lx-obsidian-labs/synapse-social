@@ -311,3 +311,28 @@ test('in-app update notice appears for a newer build, can be dismissed, and manu
   await expect(popup.locator('#popup-version')).toContainText('v1.4.3')
   await popup.close()
 })
+
+
+test('ChatGPT handoff preserves Synapse browser control and prevents duplicate follow-up prompts', async () => {
+  const page = await context.newPage()
+  await page.goto(`chrome-extension://${extensionId}/sidepanel.html`)
+  const result = await page.evaluate(async () => {
+    const calls = []
+    agentContext.url = 'https://chatgpt.com/c/test-conversation'
+    agentContext.objective = 'Research a topic using ChatGPT and browser sources'
+    agentContext.chatSentPrompts = new Set(['first prompt already sent'])
+    sendToBackground = async (...args) => { calls.push(args); return { success:true, result:'should not be called' } }
+    const duplicate = await executeAction({ type:'type', target:'', value:'first prompt already sent' })
+    const guidance = await buildActionPrompt({
+      url:agentContext.url, title:'ChatGPT', textSummary:'I cannot browse in this session. Please type the brief into a composer.',
+      inputs:[{placeholder:'Message ChatGPT'}], buttons:[], links:[], loading:false, streaming:false
+    }, { ...agentContext, chatTurns:1, plan:[], completedTasks:[], steps:2, maxSteps:60, lastError:'' })
+    return { duplicate, calls:calls.length, guidance }
+  })
+  expect(result.duplicate.success).toBe(true)
+  expect(result.duplicate.result).toContain('already submitted')
+  expect(result.calls).toBe(0)
+  expect(result.guidance).toContain('perform the browsing portion YOURSELF')
+  expect(result.guidance).toContain('DO NOT repeat that request')
+  await page.close()
+})
