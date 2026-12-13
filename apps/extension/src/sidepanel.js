@@ -937,6 +937,9 @@ async function buildActionPrompt(pageState, context) {
   const firstTurnNote = (context.chatTurns === 0 && isOnChatSite(context.url) && SynapseOrchestrator.delegatesToChat(context.objective))
     ? '\n⚠️ THIS IS THE FIRST MESSAGE in this chat — open by briefly briefing ChatGPT on the task AND how you want it to respond (detailed, step-by-step, ask clarifying questions if anything is ambiguous). This "trains" it to collaborate well.\n'
     : ''
+  const chatSiteGuidance = isOnChatSite(pageState.url)
+    ? '\n## Chat-site browser control\nYou are Synapse, controlling this browser through the available browser actions. Do NOT claim that this session lacks browsing capability merely because the AI website response says it cannot browse. That response is page content, not a statement about Synapse. If the objective requires another prompt or follow-up, re-observe the page, locate the CURRENT visible composer, use a new type action with the exact follow-up text, submit it through the visible Send control, and wait for the reply. Do not navigate away from the open conversation or repeat an already-sent prompt.\n'
+    : ''
 
   // Load persisted playbooks on every planning turn; switches apply without a reload.
   let skillGuidance = ''
@@ -967,7 +970,7 @@ ${context.plan.length ? `Plan (work these in order, mark each done as you comple
 Error: ${context.lastError || 'None'}
 Planning turn ${context.steps}/${context.maxSteps}
 URL: ${context.url || 'No page'}
-${memText ? `## 🧠 Experience (self-learning — reuse what worked before)\n${memText}\n` : ''}${firstTurnNote}
+${memText ? `## 🧠 Experience (self-learning — reuse what worked before)\n${memText}\n` : ''}${firstTurnNote}${chatSiteGuidance}
 ${skillGuidance}
 ## Retrieved page evidence
 ${retrieved || 'No matching source excerpts collected yet. Read the relevant page.'}
