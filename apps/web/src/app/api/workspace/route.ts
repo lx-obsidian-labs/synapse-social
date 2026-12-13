@@ -23,6 +23,19 @@ async function readTable(table: string, token: string, order: string) {
   return response.json()
 }
 
+async function deleteMissing(table: string, ids: string[], userId: string, token: string) {
+  const safeIds = ids.map((id) => String(id)).filter((id) => /^[A-Za-z0-9_-]{1,100}$/.test(id))
+  const query = new URLSearchParams()
+  query.set("user_id", "eq." + userId)
+  query.set("id", safeIds.length ? "not.in.(" + safeIds.map((id) => '"' + id + '"').join(",") + ")" : "not.is.null")
+  const response = await fetch(`${supabaseUrl}/rest/v1/${table}?${query.toString()}`, {
+    method: "DELETE",
+    headers: { ...headers(token), Prefer: "return=minimal" },
+    cache: "no-store",
+  })
+  if (!response.ok) throw new Error(`Could not reconcile deleted ${table} records (${response.status}).`)
+}
+
 async function upsert(table: string, rows: unknown[], token: string) {
   if (!rows.length) return
   const response = await fetch(`${supabaseUrl}/rest/v1/${table}?on_conflict=id`, {
@@ -87,6 +100,9 @@ export async function POST(request: NextRequest) {
     await upsert("agent_profiles", agents, session.token)
     await upsert("workflow_definitions", workflows, session.token)
     await upsert("workflow_executions", executions, session.token)
+    await deleteMissing("workflow_executions", executions.map((row: any) => row.id), user_id, session.token)
+    await deleteMissing("workflow_definitions", workflows.map((row: any) => row.id), user_id, session.token)
+    await deleteMissing("agent_profiles", agents.map((row: any) => row.id), user_id, session.token)
     return NextResponse.json({ success: true, saved: { agents: agents.length, workflows: workflows.length, executions: executions.length } })
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Workspace save failed." }, { status: 502 })
