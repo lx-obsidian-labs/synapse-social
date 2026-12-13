@@ -111,14 +111,12 @@ interface AppState {
   theme: Theme
   notifications: boolean
   autoReply: boolean
-  onboarded: boolean
   brand: Brand
 
   setAiModel: (aiModel: string) => void
   setTheme: (theme: Theme) => void
   setNotifications: (notifications: boolean) => void
   setAutoReply: (autoReply: boolean) => void
-  setOnboarded: (onboarded: boolean) => void
   setBrand: (brand: Brand) => void
 }
 
@@ -157,14 +155,12 @@ export const useAppStore = create<AppState>()(
       theme: "dark",
       notifications: true,
       autoReply: false,
-      onboarded: false,
       brand: { name: "", niche: "", audience: "" },
 
       setAiModel: (aiModel) => set({ aiModel }),
       setTheme: (theme) => set({ theme }),
       setNotifications: (notifications) => set({ notifications }),
       setAutoReply: (autoReply) => set({ autoReply }),
-      setOnboarded: (onboarded) => set({ onboarded }),
       setBrand: (brand) => set({ brand }),
     }),
     {
