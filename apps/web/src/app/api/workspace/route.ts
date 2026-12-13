@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getAuthenticatedSession, neonDataApiUrl } from "@/lib/server-session"
+import { getAuthenticatedSession, hasTrustedRequestOrigin, neonDataApiUrl } from "@/lib/server-session"
 
 function apiHeaders(token: string, extra: Record<string, string> = {}) {
   return { Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...extra }
@@ -61,12 +61,16 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const session = await getAuthenticatedSession(request)
   if ("error" in session) return NextResponse.json({ error: session.error }, { status: session.status })
+  if (!hasTrustedRequestOrigin(request)) return NextResponse.json({ error: "Untrusted request origin." }, { status: 403 })
   const body = await request.json().catch(() => null)
   if (!body || !Array.isArray(body.agents) || !Array.isArray(body.workflows) || !Array.isArray(body.executions)) {
     return NextResponse.json({ error: "Invalid workspace snapshot." }, { status: 400 })
   }
   if (body.agents.length > 100 || body.workflows.length > 100 || body.executions.length > 500) {
     return NextResponse.json({ error: "Workspace snapshot exceeds allowed limits." }, { status: 413 })
+  }
+  if (body.workflows.some((workflow: any) => !Array.isArray(workflow?.steps) || workflow.steps.length < 1)) {
+    return NextResponse.json({ error: "Each workflow must contain at least one step." }, { status: 400 })
   }
   const user_id = session.userId
   const now = new Date().toISOString()
