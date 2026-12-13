@@ -1,4 +1,5 @@
 name: Verify Synapse
+# Covers web app typecheck/build plus browser extension build/tests.
 
 on:
   push:
