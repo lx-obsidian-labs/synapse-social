@@ -1155,12 +1155,14 @@ async function executeAction(action) {
         if (agentContext.chatSentPrompts.has(promptKey)) {
           return { success: true, result: 'This exact prompt was already submitted in the current mission. Re-observe the existing conversation and continue without resending it.' }
         }
+        // Capture the previous assistant turn BEFORE submitting. Capturing
+        // after send can race a fast model and mistake its new answer for baseline.
+        agentContext.chatAssistantBaseline = String(lastObservedState?.chatState?.latestAssistantText || '')
         const result = await sendToBackground('TOOL_EXECUTE', { tool: 'fill_input', args: [action.target, promptText] }, 400000)
         if (!result?.success) return result || { success: false, error: 'Chat composer did not accept the message.' }
         // Record immediately after the executor reports a submission attempt.
         // This prevents duplicate prompts if ChatGPT's UI takes time to render.
         agentContext.chatSentPrompts.add(promptKey)
-        agentContext.chatAssistantBaseline = String(lastObservedState?.chatState?.latestAssistantText || '')
         agentContext.chatTurns = (agentContext.chatTurns || 0) + 1
         // Verify that the submitted text appears in the conversation. Some
         // ChatGPT layouts omit older turns from the compact page summary, so
