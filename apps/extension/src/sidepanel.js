@@ -3996,6 +3996,7 @@ async function confirmAction(tool, args) {
   const labels = {
     click_all_buttons_matching: `Click all buttons matching "${args.join(' ')}"?`,
     hide_element: `Hide elements matching "${args.join(' ')}"?`,
+    external_workflow: `Start browser mission "${args[0]}"? Objective preview: ${args[1] || 'No objective supplied'}` ,
   }
   $('confirm-desc').textContent = labels[tool] || `Run "${tool}"?`
   confirmDialog.style.display = 'flex'
