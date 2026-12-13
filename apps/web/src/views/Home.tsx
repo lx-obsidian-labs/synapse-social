@@ -3,8 +3,8 @@
 import { useMemo, useState } from "react"
 import {
   Activity, ArrowRight, Bell, Bot, CheckCircle2, ChevronDown, CircleDollarSign,
-  Clock3, Command, GitBranch, MessageSquare, Search, ShieldCheck, Sparkles,
-  TrendingUp, Users, Workflow, Zap
+  Clock3, Command, MessageSquare, Search, ShieldCheck, Sparkles,
+  TrendingUp, Workflow, Zap
 } from "lucide-react"
 import { useAppStore, mockComments, mockPosts, mockInsights } from "@/store"
 
@@ -43,6 +43,9 @@ export function HomePage() {
   const pending = useMemo(() => mockComments.filter((comment) => !comment.resolved), [])
   const scheduled = useMemo(() => mockPosts.filter((post) => post.status === "scheduled" || post.status === "draft"), [])
   const approvals = pending.slice(0, 3)
+  const searchTerm = query.trim().toLowerCase()
+  const filteredApprovals = approvals.filter((item) => (item.author + " " + item.content).toLowerCase().includes(searchTerm))
+  const visibleAgents = demoAgents.filter((agent) => (agent.name + " " + agent.detail).toLowerCase().includes(searchTerm))
 
   return (
     <div className="-m-6 min-h-screen bg-[#080E1A] px-4 py-5 text-slate-100 sm:px-6 lg:px-8">
@@ -116,8 +119,8 @@ export function HomePage() {
           <div className={panel + " p-4 md:p-5"}>
             <div className="flex items-center justify-between"><div><div className="text-[10px] font-semibold uppercase tracking-[.17em] text-slate-500">Human in the loop</div><h2 className="mt-1 text-base font-semibold text-white">Approval queue <span className="ml-1 text-xs text-slate-500">{approvals.length}</span></h2></div><button onClick={() => setCurrentPage("inbox")} className="text-[11px] text-blue-300 hover:text-blue-200">View all <ArrowRight className="ml-1 inline" size={12}/></button></div>
             <div className="mt-4 space-y-2">
-              {approvals.map((item, index) => <div key={item.id} className="flex items-center gap-3 rounded-xl border border-white/[.06] bg-white/[.025] p-3"><div className={"flex h-9 w-9 shrink-0 items-center justify-center rounded-xl " + (index === 0 ? "bg-violet-400/10 text-violet-300" : "bg-blue-400/10 text-blue-300")}><MessageSquare size={16}/></div><div className="min-w-0 flex-1"><div className="truncate text-xs font-medium text-slate-200">{item.author}</div><div className="mt-1 truncate text-[10px] text-slate-500">{item.content}</div></div><span className="shrink-0 rounded-full bg-amber-400/10 px-2 py-1 text-[9px] text-amber-300">Review</span></div>)}
-              {approvals.length === 0 && <div className="rounded-xl border border-dashed border-white/10 p-5 text-center text-xs text-slate-500">No pending approvals.</div>}
+              {filteredApprovals.map((item, index) => <div key={item.id} className="flex items-center gap-3 rounded-xl border border-white/[.06] bg-white/[.025] p-3"><div className={"flex h-9 w-9 shrink-0 items-center justify-center rounded-xl " + (index === 0 ? "bg-violet-400/10 text-violet-300" : "bg-blue-400/10 text-blue-300")}><MessageSquare size={16}/></div><div className="min-w-0 flex-1"><div className="truncate text-xs font-medium text-slate-200">{item.author}</div><div className="mt-1 truncate text-[10px] text-slate-500">{item.content}</div></div><span className="shrink-0 rounded-full bg-amber-400/10 px-2 py-1 text-[9px] text-amber-300">Review</span></div>)}
+              {filteredApprovals.length === 0 && <div className="rounded-xl border border-dashed border-white/10 p-5 text-center text-xs text-slate-500">{searchTerm ? "No approval matches your search." : "No pending approvals."}</div>}
             </div>
             <div className="mt-4 rounded-xl border border-blue-400/10 bg-blue-400/[.05] p-3"><div className="flex items-center gap-2 text-xs font-medium text-blue-200"><ShieldCheck size={14}/> Human approval required</div><p className="mt-1 text-[10px] leading-5 text-slate-500">Sensitive actions should pause for review before an agent executes them.</p></div>
             <div className="mt-4 flex items-center justify-between border-t border-white/[.06] pt-4"><span className="text-[10px] text-slate-500">Pending social replies</span><span className="text-sm font-semibold text-white">{pending.length}</span></div>
@@ -127,7 +130,7 @@ export function HomePage() {
         <section className="grid gap-4 xl:grid-cols-[1.15fr_1fr_1fr]">
           <div className={panel + " p-4 md:p-5"}>
             <div className="flex items-center justify-between"><div><div className="text-[10px] font-semibold uppercase tracking-[.17em] text-slate-500">Runtime</div><h2 className="mt-1 text-base font-semibold">Agent health</h2></div><button onClick={() => setCurrentPage("ai")} className="text-[11px] text-blue-300">Manage <ArrowRight className="ml-1 inline" size={12}/></button></div>
-            <div className="mt-4 space-y-4">{demoAgents.map((agent) => <div key={agent.name} className="flex items-center gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/[.07] bg-white/[.035] text-blue-300"><agent.icon size={16}/></span><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2"><span className="truncate text-xs font-medium">{agent.name}</span><span className={"text-[10px] " + agent.color}>{agent.status}</span></div><div className="mt-1 text-[10px] text-slate-500">{agent.detail}</div><div className="mt-2 h-1 overflow-hidden rounded-full bg-white/[.07]"><div className="h-full rounded-full bg-gradient-to-r from-blue-500 to-violet-400" style={{width:agent.load}}/></div></div></div>)}</div>
+            <div className="mt-4 space-y-4">{visibleAgents.map((agent) => <div key={agent.name} className="flex items-center gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/[.07] bg-white/[.035] text-blue-300"><agent.icon size={16}/></span><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2"><span className="truncate text-xs font-medium">{agent.name}</span><span className={"text-[10px] " + agent.color}>{agent.status}</span></div><div className="mt-1 text-[10px] text-slate-500">{agent.detail}</div><div className="mt-2 h-1 overflow-hidden rounded-full bg-white/[.07]"><div className="h-full rounded-full bg-gradient-to-r from-blue-500 to-violet-400" style={{width:agent.load}}/></div></div></div>)}</div>
             <p className="mt-4 border-t border-white/[.06] pt-3 text-[9px] text-slate-600">Illustrative agent roster · runtime health checks not connected</p>
           </div>
 
