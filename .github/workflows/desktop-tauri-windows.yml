@@ -1,0 +1,57 @@
+name: Synapse AI — Tauri Windows
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Require deployed Synapse URL
+        shell: pwsh
+        env:
+          SYNAPSE_APP_URL: ${{ vars.SYNAPSE_APP_URL }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:SYNAPSE_APP_URL)) {
+            throw "Set the repository variable SYNAPSE_APP_URL to the deployed HTTPS Synapse workspace URL before building."
+          }
+          if (-not $env:SYNAPSE_APP_URL.StartsWith("https://")) {
+            throw "SYNAPSE_APP_URL must use HTTPS."
+          }
+
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
+
+      - name: Build NSIS installer
+        working-directory: apps/desktop-tauri/src-tauri
+        env:
+          SYNAPSE_APP_URL: ${{ vars.SYNAPSE_APP_URL }}
+        run: cargo tauri build --bundles nsis
+
+      - name: Verify installer exists and report size
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem "apps/desktop-tauri/src-tauri/target/release/bundle/nsis/*.exe" | Select-Object -First 1
+          if (-not $installer) { throw "Tauri NSIS installer was not produced." }
+          $sizeMb = [math]::Round($installer.Length / 1MB, 2)
+          "Installer: $($installer.Name)" | Write-Host
+          "Installer size: $sizeMb MB" | Write-Host
+          "installer_size_bytes=$($installer.Length)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: synapse-ai-tauri-windows-x64
+          path: apps/desktop-tauri/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+          retention-days: 14
