@@ -1,6 +1,6 @@
 "use client"
 
-import { Home, PenSquare, MessageSquare, BarChart3, Bot, Settings, PanelLeftClose, PanelLeft, ExternalLink, Network, Workflow, Sparkles } from "lucide-react"
+import { Home, PenSquare, MessageSquare, BarChart3, Bot, Settings, PanelLeftClose, PanelLeft, ExternalLink, Network, Workflow, Sparkles, Orbit } from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
