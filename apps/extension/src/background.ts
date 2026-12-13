@@ -1032,3 +1032,45 @@ chrome.runtime.onInstalled.addListener(() => {
 chrome.runtime.onSuspend.addListener(() => {
   console.log('Synapse AI background service worker suspending')
 })
+
+
+/**
+ * Dashboard bridge: only the first-party LX Obsidian dashboard origins may
+ * request a browser-agent mission. The side panel still asks the user to
+ * confirm the mission before the existing agent loop starts.
+ */
+const DASHBOARD_ORIGINS = new Set([
+  "https://lxobsidianportal.co.za",
+  "https://www.lxobsidianportal.co.za",
+  "http://localhost:3000",
+]);
+
+chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {
+  let origin = "";
+  try { origin = new URL(sender.url || "").origin; } catch {}
+  if (!origin || !DASHBOARD_ORIGINS.has(origin)) {
+    sendResponse({ success: false, error: "Untrusted dashboard origin." });
+    return false;
+  }
+  if (message?.type !== "SYNAPSE_WORKFLOW_REQUEST") {
+    sendResponse({ success: false, error: "Unsupported dashboard bridge request." });
+    return false;
+  }
+  const workflowName = String(message.payload?.workflowName || "").trim().slice(0, 160);
+  const objective = String(message.payload?.objective || "").trim();
+  if (!workflowName || !objective || objective.length > 12000) {
+    sendResponse({ success: false, error: "A workflow name and objective of at most 12,000 characters are required." });
+    return false;
+  }
+  chrome.runtime.sendMessage({
+    type: "EXTERNAL_WORKFLOW_REQUEST",
+    payload: { workflowName, objective, requestId: String(message.payload?.requestId || "").slice(0, 100) },
+  }, (response) => {
+    if (chrome.runtime.lastError) {
+      sendResponse({ success: false, error: "Open the Synapse browser side panel before sending a workflow." });
+      return;
+    }
+    sendResponse(response || { success: false, error: "The browser agent did not acknowledge the request." });
+  });
+  return true;
+});
