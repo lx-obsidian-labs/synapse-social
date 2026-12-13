@@ -3621,16 +3621,9 @@ document.querySelectorAll('#tab-content .generated-output').forEach(makeCopiable
 // --- Creator Profile ---
 
 const PROFILE_KEY = 'synapse-creator-profile'
-const ONBOARDED_KEY = 'synapse-onboarded'
-
 const CATEGORY_ICONS = {
   comedy: '😂', education: '📚', lifestyle: '🌴', entertainment: '🎬',
   music: '🎵', tech: '💻', business: '💼', sports: '🏀', art: '🎨', other: '✨',
-}
-
-const VOICE_ICONS = {
-  funny: '😂', professional: '💼', casual: '👋', inspirational: '🌟',
-  educational: '📖', energetic: '⚡',
 }
 
 function loadProfile() {
@@ -3638,21 +3631,6 @@ function loadProfile() {
     const raw = localStorage.getItem(PROFILE_KEY)
     return raw ? JSON.parse(raw) : null
   } catch { return null }
-}
-
-function saveProfile(profile) {
-  profile.updatedAt = new Date().toISOString()
-  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile))
-  localStorage.setItem(ONBOARDED_KEY, 'true')
-}
-
-function clearProfile() {
-  localStorage.removeItem(PROFILE_KEY)
-  localStorage.removeItem(ONBOARDED_KEY)
-}
-
-function isOnboarded() {
-  return localStorage.getItem(ONBOARDED_KEY) === 'true' && loadProfile() !== null
 }
 
 function buildProfilePrompt(profile) {
@@ -3685,193 +3663,8 @@ function updateProfileBar() {
   $('prof-tag').textContent = (icon + ' ' + cat.charAt(0).toUpperCase() + cat.slice(1)).trim()
 }
 
-$('prof-edit').addEventListener('click', () => {
-  clearProfile()
-  localStorage.removeItem('synapse-scan-done')
-  showOnboarding()
-})
-
-// --- Onboarding ---
-
-function showOnboarding() {
-  const overlay = $('onboarding')
-  if (!overlay) return
-  overlay.classList.remove('hidden')
-
-  // Reset all steps
-  document.querySelectorAll('.onboarding-step').forEach(s => s.classList.remove('active'))
-  document.querySelectorAll('#ob-steps .dot').forEach(d => { d.className = 'dot' })
-  document.querySelector('.onboarding-step[data-step="0"]').classList.add('active')
-  document.querySelector('#ob-steps .dot:first-child').classList.add('active')
-
-  currentStep = 0
-  $('ob-back').style.display = 'none'
-  $('ob-next').style.display = 'inline-block'
-  $('ob-finish').style.display = 'none'
-  $('ob-skip').style.display = 'inline-block'
-
-  // Clear selection on opt groups
-  document.querySelectorAll('#ob-category .opt-btn').forEach(b => b.classList.remove('selected'))
-  document.querySelectorAll('#ob-voice .opt-btn').forEach(b => b.classList.remove('selected'))
-  document.querySelectorAll('#ob-goals .opt-btn').forEach(b => b.classList.remove('selected'))
-  document.querySelectorAll('#ob-frequency .opt-btn').forEach(b => b.classList.remove('selected'))
-}
-
-function hideOnboarding() {
-  $('onboarding').classList.add('hidden')
-  updateProfileBar()
-  // If profile exists, enable full features
-  if (isOnboarded()) {
-    // Refresh page data after onboarding
-    requestPageData()
-  }
-}
-
-let currentStep = 0
-const TOTAL_STEPS = 5
-
-function goToStep(step) {
-  document.querySelectorAll('.onboarding-step').forEach(s => s.classList.remove('active'))
-  document.querySelectorAll('#ob-steps .dot').forEach((d, i) => {
-    d.className = i < step ? 'dot done' : (i === step ? 'dot active' : 'dot')
-  })
-  document.querySelector(`.onboarding-step[data-step="${step}"]`).classList.add('active')
-  currentStep = step
-
-  $('ob-back').style.display = step === 0 ? 'none' : 'inline-block'
-  $('ob-next').style.display = step < TOTAL_STEPS - 1 ? 'inline-block' : 'none'
-  $('ob-finish').style.display = step === TOTAL_STEPS - 1 ? 'inline-block' : 'none'
-
-  // Update summary on last step
-  if (step === TOTAL_STEPS - 1) updateOnboardingSummary()
-}
-
-function updateOnboardingSummary() {
-  const name = $('ob-name').value.trim() || 'My Page'
-  const cat = document.querySelector('#ob-category .opt-btn.selected')?.dataset.value || 'content'
-  const voice = document.querySelector('#ob-voice .opt-btn.selected')?.dataset.value || 'unique'
-  const audience = $('ob-audience').value.trim() || 'Not specified'
-  const goals = document.querySelector('#ob-goals .opt-btn.selected')?.dataset.value || 'Not specified'
-  const themes = $('ob-themes').value.trim() || 'Not specified'
-  const frequency = document.querySelector('#ob-frequency .opt-btn.selected')?.dataset.value || 'Not specified'
-  const avoid = $('ob-avoid').value.trim() || 'None'
-
-  $('ob-summary').innerHTML = `
-    <strong>Page:</strong> ${name}<br>
-    <strong>Category:</strong> ${cat}<br>
-    <strong>Voice:</strong> ${voice}<br>
-    <strong>Audience:</strong> ${audience}<br>
-    <strong>Goals:</strong> ${goals}<br>
-    <strong>Themes:</strong> ${themes}<br>
-    <strong>Frequency:</strong> ${frequency}<br>
-    <strong>Avoid:</strong> ${avoid}
-  `
-}
-
-function collectProfile() {
-  const name = $('ob-name').value.trim()
-  const category = document.querySelector('#ob-category .opt-btn.selected')?.dataset.value || ''
-  const voice = document.querySelector('#ob-voice .opt-btn.selected')?.dataset.value || ''
-  const audience = $('ob-audience').value.trim() || ''
-  const goals = document.querySelector('#ob-goals .opt-btn.selected')?.dataset.value || ''
-  const themes = $('ob-themes').value.trim() || ''
-  const frequency = document.querySelector('#ob-frequency .opt-btn.selected')?.dataset.value || ''
-  const avoid = $('ob-avoid').value.trim() || ''
-
-  return {
-    name,
-    category,
-    voice,
-    audience,
-    goals,
-    themes,
-    frequency,
-    avoid,
-    styleAnalysis: '',
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  }
-}
-
-// Opt-group selection
-document.querySelectorAll('.onboarding-step .opt-group').forEach((group) => {
-  group.addEventListener('click', (e) => {
-    const btn = e.target.closest('.opt-btn')
-    if (!btn) return
-    // Single-select: deselect others in the same group
-    group.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'))
-    btn.classList.add('selected')
-  })
-})
-
-$('ob-next').addEventListener('click', () => {
-  // Basic validation for step 0
-  if (currentStep === 0) {
-    const name = $('ob-name').value.trim()
-    const cat = document.querySelector('#ob-category .opt-btn.selected')
-    if (!name || !cat) return
-  }
-  if (currentStep < TOTAL_STEPS - 1) goToStep(currentStep + 1)
-})
-
-$('ob-back').addEventListener('click', () => {
-  if (currentStep > 0) goToStep(currentStep - 1)
-})
-
-$('ob-finish').addEventListener('click', async () => {
-  const profile = collectProfile()
-  saveProfile(profile)
-  hideOnboarding()
-  updateProfileBar()
-
-  // If on Facebook, offer to scan page
-  if (onPage) {
-    const statusEl = $('prof-avatar')
-    statusEl.style.animation = 'pulse 1s infinite'
-    const scanResult = await scanPageForStyle()
-    if (scanResult) {
-      profile.styleAnalysis = scanResult
-      saveProfile(profile)
-      updateProfileBar()
-    }
-    statusEl.style.animation = ''
-  } else {
-    // Navigate to Facebook hint shown in UI
-    addMessage('assistant', '🎭 **Profile setup complete!** Head over to your Facebook page and open Synapse to scan your content and start generating posts tailored to your style.')
-  }
-})
-
-$('ob-skip').addEventListener('click', () => {
-  hideOnboarding()
-})
-
-// --- Page Style Scanner ---
-
-async function scanPageForStyle() {
-  try {
-    // First try to extract style from visible page
-    const result = await sendToBackground('TOOL_EXECUTE', { tool: 'extract_facebook_page_style', args: [] })
-    if (result.success && result.result) return result.result
-
-    // Scroll to load more posts
-    await sendToBackground('TOOL_EXECUTE', { tool: 'scroll_load_more', args: [] })
-    await new Promise(r => setTimeout(r, 3000))
-
-    // Try again after scrolling
-    const result2 = await sendToBackground('TOOL_EXECUTE', { tool: 'extract_facebook_page_style', args: [] })
-    if (result2.success && result2.result) return result2.result
-
-    return null
-  } catch { return null }
-}
-
-// --- Init Onboarding ---
-
-if (!isOnboarded()) {
-  showOnboarding()
-} else {
-  updateProfileBar()
-}
+// Creator profiles saved by earlier versions remain available as optional prompt context.
+updateProfileBar()
 
 // Init draft and swipe UI
 updateDraftUI()
