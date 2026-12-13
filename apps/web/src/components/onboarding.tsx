@@ -133,7 +133,6 @@ export function Onboarding() {
                 <p className="text-xs font-medium text-blue-200">Secure AI configuration</p>
                 <p className="mt-1 text-xs leading-5 text-slate-500">The web app uses the NVIDIA API credential configured securely on the server. You do not need to paste a key into this browser.</p>
               </div>
-              </div>
             </div>
           )}
 
