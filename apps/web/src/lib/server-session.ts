@@ -10,11 +10,14 @@ export type AuthenticatedSession =
 
 export async function getAuthenticatedSession(request: NextRequest): Promise<AuthenticatedSession> {
   if (!authUrl || !dataApiUrl) return { error: "Neon Auth or Data API is not configured on the web server.", status: 503 }
-  const cookie = request.cookies.get(SESSION_COOKIE)?.value || request.cookies.get("neon-auth.session_token")?.value
-  if (!cookie) return { error: "Authentication required.", status: 401 }
+  const secureCookie = request.cookies.get(SESSION_COOKIE)?.value
+  const legacyCookie = request.cookies.get("neon-auth.session_token")?.value
+  const cookieName = secureCookie ? SESSION_COOKIE : "neon-auth.session_token"
+  const cookieValue = secureCookie || legacyCookie
+  if (!cookieValue) return { error: "Authentication required.", status: 401 }
   try {
     const response = await fetch(`${authUrl}/get-session`, {
-      headers: { Cookie: `${SESSION_COOKIE}=${cookie}`, Origin: request.nextUrl.origin },
+      headers: { Cookie: `${cookieName}=${cookieValue}`, Origin: request.nextUrl.origin },
       cache: "no-store",
       signal: AbortSignal.timeout(10_000),
     })
