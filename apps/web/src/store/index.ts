@@ -1,11 +1,19 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 
-export type PageId = "home" | "create" | "inbox" | "insights" | "ai" | "settings" | "network" | "workflows"
+export type PageId = "home" | "create" | "inbox" | "insights" | "ai" | "settings" | "network" | "workflows" | "agents"
 
 export type Theme = "light" | "dark"
 
 export type WorkflowStepStatus = "queued" | "running" | "completed" | "failed"
+export interface AgentProfile {
+  id: string
+  name: string
+  specialty: string
+  instructions: string
+  active: boolean
+  createdAt: string
+}
 export interface WorkflowStep {
   id: string
   title: string
@@ -87,6 +95,8 @@ export interface InsightData {
 }
 
 interface AppState {
+  agents: AgentProfile[]
+  setAgents: (agents: AgentProfile[]) => void
   workflows: WorkflowDefinition[]
   executions: WorkflowExecution[]
   setWorkflows: (workflows: WorkflowDefinition[]) => void
@@ -117,6 +127,14 @@ interface AppState {
 export const useAppStore = create<AppState>()(
   persist(
     (set) => ({
+      agents: [
+        { id: "research-analyst", name: "Research Analyst", specialty: "Research and synthesis", instructions: "Structure research questions, distinguish evidence from assumptions, and flag every claim requiring source verification. Never invent citations or imply browsing occurred.", active: true, createdAt: "2026-12-13T00:00:00.000Z" },
+        { id: "campaign-strategist", name: "Campaign Strategist", specialty: "Campaign planning", instructions: "Develop clear campaign objectives, audience positioning, message hierarchy, channel strategy and measurable KPIs. Identify assumptions and potential risks.", active: true, createdAt: "2026-12-13T00:00:00.000Z" },
+        { id: "content-specialist", name: "Content Specialist", specialty: "Content creation", instructions: "Create clear, audience-appropriate content. Respect the supplied brand voice, format, channel and length constraints. Do not invent product facts.", active: true, createdAt: "2026-12-13T00:00:00.000Z" },
+        { id: "quality-reviewer", name: "Quality Reviewer", specialty: "Quality and risk review", instructions: "Critically review outputs for accuracy, clarity, unsupported claims, compliance risks and completeness. Provide actionable corrections.", active: true, createdAt: "2026-12-13T00:00:00.000Z" },
+        { id: "general-assistant", name: "General Assistant", specialty: "General task assistance", instructions: "Complete the assigned task carefully, state assumptions, and identify missing information rather than guessing.", active: true, createdAt: "2026-12-13T00:00:00.000Z" }
+      ],
+      setAgents: (agents) => set({ agents }),
       workflows: [
         { id: "starter-content-brief", name: "Content research brief", description: "Turn a topic into a structured content brief. Verify research separately before publication.", agent: "Research Analyst", status: "ready", createdAt: "2026-12-13T00:00:00.000Z", updatedAt: "2026-12-13T00:00:00.000Z", steps: [
           { id: "research", title: "Research outline", instruction: "Create a research outline for the topic supplied by the user. Identify questions and distinguish facts from assumptions.", status: "queued", output: "" },
