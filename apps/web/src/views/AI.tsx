@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { useAppStore } from "@/store"
 
 interface ChatMessage {
   id: string
@@ -21,6 +22,7 @@ const suggestions = [
 ]
 
 export function AIPage() {
+  const aiModel = useAppStore((s) => s.aiModel)
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "0",
@@ -45,6 +47,7 @@ export function AIPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           messages: [...messages, userMsg].map((m) => ({ role: m.role, content: m.content })),
+          model: aiModel,
         }),
       })
       const data = await res.json()
