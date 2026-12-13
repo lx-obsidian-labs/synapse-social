@@ -1,7 +1,7 @@
 "use client"
 
-import { useMemo, useRef, useState } from "react"
-import { Activity, ArrowDown, ArrowUp, Bot, CheckCircle2, Circle, Clock3, FilePlus2, History, Loader2, Play, Plus, ShieldCheck, Square, Trash2, Workflow, XCircle } from "lucide-react"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { Activity, ExternalLink, ArrowDown, ArrowUp, Bot, CheckCircle2, Circle, Clock3, FilePlus2, History, Loader2, Play, Plus, ShieldCheck, Square, Trash2, Workflow, XCircle } from "lucide-react"
 import { useAppStore, type WorkflowDefinition, type WorkflowExecution, type WorkflowStep } from "@/store"
 
 const panel = "rounded-2xl border border-white/[.08] bg-[#0D1728]/90 shadow-[0_12px_40px_-22px_rgba(0,0,0,.8)]"
@@ -33,6 +33,9 @@ export function WorkflowsPage() {
   const [approved, setApproved] = useState(false)
   const [error, setError] = useState("")
   const [running, setRunning] = useState(false)
+  const [extensionId, setExtensionId] = useState("")
+  const [bridgeStatus, setBridgeStatus] = useState("")
+  useEffect(() => { setExtensionId(window.localStorage.getItem("synapse-extension-id") || "") }, [])
   const controller = useRef<AbortController | null>(null)
   const selected = workflows.find((workflow) => workflow.id === selectedId) || workflows[0]
   const completedRuns = executions.filter((run) => run.status === "completed").length
@@ -202,6 +205,36 @@ export function WorkflowsPage() {
               <label className="mt-3 flex cursor-pointer items-start gap-2 text-xs text-slate-400"><input type="checkbox" checked={approved} disabled={running} onChange={(e)=>setApproved(e.target.checked)} className="mt-0.5 accent-blue-500"/><span>I reviewed this workflow and approve sending the brief and step instructions to the configured AI provider.</span></label>
               {error && <div role="alert" className="mt-3 flex items-start gap-2 rounded-xl border border-rose-400/20 bg-rose-400/[.06] p-3 text-xs text-rose-200"><XCircle size={14} className="mt-0.5 shrink-0"/>{error}</div>}
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3"><span className="text-[10px] text-slate-600">AI execution · sequential · user-approved</span>{running ? <button onClick={stopRun} className="inline-flex items-center gap-2 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-2.5 text-xs font-semibold text-rose-200"><Square size={13}/> Stop run</button> : <button onClick={runApprovedWorkflow} disabled={!approved||!brief.trim()||selected.steps.length===0} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 px-4 py-2.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"><Play size={13}/> Approve & run workflow</button>}</div>
+            </div>
+
+            <div className={panel + " p-5"}>
+              <div className="flex items-center gap-2"><Bot size={16} className="text-violet-300"/><h3 className="text-sm font-semibold">Browser agent handoff</h3></div>
+              <p className="mt-1 text-xs leading-5 text-slate-500">Send this approved workflow to the installed Synapse browser extension. The extension must be open, and it will ask for a second confirmation before the browser agent starts.</p>
+              <label className="mt-4 block space-y-2"><span className="text-xs font-medium text-slate-400">Chrome extension ID</span><input value={extensionId} onChange={(e)=>{setExtensionId(e.target.value.trim());window.localStorage.setItem("synapse-extension-id",e.target.value.trim())}} placeholder="Paste the ID from chrome://extensions" className="w-full rounded-xl border border-white/10 bg-[#091222] px-3 py-2.5 font-mono text-xs outline-none focus:border-violet-400/40"/></label>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3"><span className="text-[10px] text-slate-500">Two approval gates · browser actions remain under extension control</span><button onClick={async()=>{
+                setBridgeStatus("")
+                if(!approved||!brief.trim()||!selected||!extensionId){setBridgeStatus("Approve the workflow, enter a task brief and provide the extension ID.");return}
+                const runtime = (globalThis as typeof globalThis & { chrome?: { runtime?: { sendMessage: (id:string,msg:unknown,cb:(response:any)=>void)=>void; lastError?: {message?:string} } } }).chrome?.runtime
+                if(!runtime?.sendMessage){setBridgeStatus("Chrome extension messaging is unavailable. Open this dashboard in Chrome or Edge with the Synapse extension installed.");return}
+                const objective = [
+                  "Execute this approved Synapse dashboard workflow in the browser.",
+                  "Workflow: "+selected.name,
+                  "Description: "+selected.description,
+                  "Assigned agent: "+selected.agent,
+                  "Agent instructions: "+(agents.find((agent)=>agent.name===selected.agent)?.instructions||"Follow the task carefully and state assumptions."),
+                  "User brief: "+brief.trim(),
+                  "Workflow steps:",
+                  ...selected.steps.map((step,index)=>(index+1)+". "+step.title+" — "+step.instruction),
+                  "Respect all browser-side confirmation prompts. Do not perform sensitive or irreversible actions without explicit confirmation at the point of action."
+                ].join("\n\n")
+                setBridgeStatus("Sending request to Synapse extension…")
+                runtime.sendMessage(extensionId,{type:"SYNAPSE_WORKFLOW_REQUEST",payload:{workflowName:selected.name,objective,requestId:crypto.randomUUID()}},(response)=>{
+                  const error=runtime.lastError?.message
+                  setBridgeStatus(error?"Connection failed: "+error:(response?.success?"Accepted by browser agent: "+String(response.result||"mission started"):response?.error||"No response from the browser extension. Open its side panel and try again."))
+                })
+              }} disabled={!approved||!brief.trim()||!extensionId||running} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 px-4 py-2.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"><ExternalLink size={13}/> Send to browser agent</button></div>
+              {bridgeStatus&&<p role="status" className="mt-3 rounded-lg border border-violet-400/15 bg-violet-400/[.05] p-3 text-xs text-violet-200">{bridgeStatus}</p>}
+              <p className="mt-3 text-[10px] leading-5 text-slate-600">Supported dashboard origins: lxobsidianportal.co.za and localhost:3000. Other deployment domains must be explicitly added to the extension manifest and origin allowlist.</p>
             </div>
           </div> : <div className={panel + " flex min-h-64 items-center justify-center p-8 text-center text-xs text-slate-500"}><div><FilePlus2 size={26} className="mx-auto mb-2 text-slate-600"/>Select or create a workflow to begin.</div></div>}
         </section>
