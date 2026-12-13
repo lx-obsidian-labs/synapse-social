@@ -19,7 +19,8 @@ const pages: Record<PageId, React.ReactNode> = {
   inbox: <InboxPage />,
   insights: <InsightsPage />,
   ai: <AIPage />,
-  settings: <SettingsPage />,\n  network: <NetworkPage />,
+  settings: <SettingsPage />,
+  network: <NetworkPage />,
 }
 
 export default function App() {
