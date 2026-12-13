@@ -2145,7 +2145,7 @@ async function runAgentLoop(objective, initialUserMessage) {
       addMessage('system', msg); transition(AgentState.FAILED); break
     }
     if (/AI planning unavailable|AI service not configured|add your NVIDIA API key|\b401\b|\b403\b|no valid browser action/i.test(msg)) {
-      addMessage('system', '🛑 Agent paused: ' + msg + '\\nOpen Settings, configure a working NVIDIA API key/model, then restart the task.')
+      addMessage('system', '🛑 Agent paused: ' + msg + '\\nOpen Settings → AI Providers, add your own NVIDIA API key, test the connection, then restart the task.')
       scrollToBottom()
       transition(AgentState.FAILED)
       break
@@ -2334,13 +2334,11 @@ renderMcpPresets().catch(e=>mcpStatus(String(e)));
 
 // --- Settings tab ---
 const SETTINGS_MODELS = [
-  'meta/llama-3.1-8b-instruct',
-  'meta/llama-3.3-70b-instruct',
-  'meta/llama-3.2-11b-vision-instruct',
-  'meta/llama-3.2-90b-vision-instruct',
+  'nvidia/nemotron-3.5-bolt-e4b',
+  'nvidia/nemotron-3.5-lightning-30b-a3b',
+  'nvidia/nemotron-3-nano-30b-a3b',
   'nvidia/nemotron-3-ultra-550b-a55b',
-  'z-ai/glm-5.2',
-  'minimaxai/minimax-m3',
+  'nvidia/nemotron-3.5-super-vl-120b-a12b',
 ]
 function renderSettingsTab() {
   // Reflect current theme in the settings theme picker
@@ -2379,7 +2377,7 @@ $('set-apikey-save').addEventListener('click', () => {
   try {
     if (v) chrome.storage.local.set({ synapse_api_key: v })
     else chrome.storage.local.remove('synapse_api_key')
-    setApiKeyStatus(v ? '✓ API key saved on this device' : '✓ Personal key removed', 'ok')
+    setApiKeyStatus(v ? '✓ Personal NVIDIA key saved in this browser profile' : '✓ Personal NVIDIA key removed', 'ok')
   } catch (e) { setApiKeyStatus('Save failed: ' + e, 'err') }
 })
 $('set-test').addEventListener('click', async () => {
@@ -2403,7 +2401,7 @@ $('set-test').addEventListener('click', async () => {
     }
   }
   if (statusEl) {
-    statusEl.textContent = anyOk ? '✓ Connected to NVIDIA NIM' : '✗ No models reachable'
+    statusEl.textContent = anyOk ? '✓ Personal key authenticated with NVIDIA NIM' : '✗ No configured NVIDIA models reachable. Check key, model access and network.'
     statusEl.className = 'set-status ' + (anyOk ? 'ok' : 'err')
   }
 })
