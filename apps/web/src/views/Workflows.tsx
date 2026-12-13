@@ -19,6 +19,7 @@ function patchStep(workflow: WorkflowDefinition, stepId: string, patch: Partial<
 export function WorkflowsPage() {
   const workflows = useAppStore((s) => s.workflows)
   const agents = useAppStore((s) => s.agents)
+  const aiModel = useAppStore((s) => s.aiModel)
   const activeAgents = agents.filter((agent) => agent.active)
   const executions = useAppStore((s) => s.executions)
   const setWorkflows = useAppStore((s) => s.setWorkflows)
@@ -107,7 +108,7 @@ export function WorkflowsPage() {
         const response = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: [{ role: "user", content: prompt }] }),
+          body: JSON.stringify({ messages: [{ role: "user", content: prompt }], model: aiModel }),
           signal: abort.signal
         })
         const data = await response.json().catch(() => ({}))
