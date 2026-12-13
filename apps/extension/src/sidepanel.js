@@ -3892,9 +3892,27 @@ function updatePageData(data) {
 }
 
 // Listen for page data from content script
-chrome.runtime.onMessage.addListener((message) => {
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === 'PAGE_DATA_RESPONSE' && message.payload) {
     updatePageData(message.payload)
+    return
+  }
+  if (message.type === 'EXTERNAL_WORKFLOW_REQUEST') {
+    const workflowName = String(message.payload?.workflowName || 'Dashboard workflow').slice(0, 160)
+    const objective = String(message.payload?.objective || '').trim().slice(0, 12000)
+    if (!objective) { sendResponse({ success: false, error: 'Workflow objective is empty.' }); return }
+    confirmAction('external_workflow', [workflowName, objective.slice(0, 240)])
+      .then(async (approved) => {
+        if (!approved) { sendResponse({ success: false, error: 'Workflow declined in Synapse side panel.' }); return }
+        try {
+          document.querySelector('.tab[data-tab="chat"]')?.click()
+          const result = await runAgentLoop(objective, objective)
+          sendResponse({ success: true, result: result || 'Browser agent mission completed.' })
+        } catch (error) {
+          sendResponse({ success: false, error: error instanceof Error ? error.message : String(error) })
+        }
+      })
+    return true
   }
 })
 
