@@ -32,6 +32,10 @@ jobs:
       - name: Install Tauri CLI
         run: cargo install tauri-cli --version "^2" --locked
 
+      - name: Generate Windows and WebView icons
+        working-directory: apps/desktop-tauri/src-tauri
+        run: cargo tauri icon ../synapse-icon.svg
+
       - name: Build NSIS installer
         working-directory: apps/desktop-tauri/src-tauri
         env:
