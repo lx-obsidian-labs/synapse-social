@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
     const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : ""
     if (!prompt) return NextResponse.json({ error: "Prompt is required." }, { status: 400 })
     if (prompt.length > 12_000) return NextResponse.json({ error: "Prompt exceeds the 12,000 character limit." }, { status: 413 })
-    const quota = await consumeAiQuota(session.userId)
+    const quota = await consumeAiQuota(session.userId, session.token)
     if (quota === "unavailable") return NextResponse.json({ error: "AI quota service is unavailable. Please retry later." }, { status: 503 })
     if (quota === "limited") return NextResponse.json({ error: "You have reached the AI request limit. Please try again later." }, { status: 429 })
 
