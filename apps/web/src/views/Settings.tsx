@@ -213,7 +213,6 @@ export function SettingsPage() {
             <p className="text-sm font-medium text-blue-200">Server-side AI credentials</p>
             <p className="mt-1 text-xs leading-5 text-slate-500">The web application reads NVIDIA_API_KEY from the deployment environment. Credentials are not entered into or stored in browser local storage.</p>
           </div>
-          </div>
         </CardContent>
       </Card>
 
