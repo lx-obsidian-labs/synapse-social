@@ -28,6 +28,8 @@ export function SettingsPage() {
   const setTheme = useAppStore((s) => s.setTheme)
   const aiModel = useAppStore((s) => s.aiModel)
   const setAiModel = useAppStore((s) => s.setAiModel)
+  const brand = useAppStore((s) => s.brand)
+  const setBrand = useAppStore((s) => s.setBrand)
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -69,6 +71,18 @@ export function SettingsPage() {
             <Label htmlFor="bio">Bio</Label>
             <Input id="bio" defaultValue="Facebook Page Admin at Synapse Social" />
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base"><Sparkles size={16} className="text-primary" /> Brand profile</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2"><Label htmlFor="brand-name">Brand name</Label><Input id="brand-name" value={brand.name} onChange={(event) => setBrand({ ...brand, name: event.target.value })} placeholder="Your brand or workspace" /></div>
+          <div className="space-y-2"><Label htmlFor="brand-niche">Industry / niche</Label><Input id="brand-niche" value={brand.niche} onChange={(event) => setBrand({ ...brand, niche: event.target.value })} placeholder="e.g. AI and digital platforms" /></div>
+          <div className="space-y-2 sm:col-span-2"><Label htmlFor="brand-audience">Target audience</Label><Input id="brand-audience" value={brand.audience} onChange={(event) => setBrand({ ...brand, audience: event.target.value })} placeholder="Who your products and content serve" /></div>
+          <p className="text-xs text-muted-foreground sm:col-span-2">Optional context used by content and workflow tools. You can leave these fields blank and configure them at any time.</p>
         </CardContent>
       </Card>
 
