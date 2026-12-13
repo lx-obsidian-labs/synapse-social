@@ -3,9 +3,9 @@ const API = 'https://api.github.com/repos/' + REPO + '/releases?per_page=30';
 const CACHE = 'synapse_update_cache_v1';
 const MAX_AGE = 6 * 60 * 60 * 1000;
 export const CURRENT_HIGHLIGHTS = [
-  'Minimal Chat, Tools and Settings interface.',
-  'Grounded browser navigation, download verification and page retrieval.',
-  'In-app update checks, release links and installed-version information.'
+  'Mandatory personal NVIDIA NIM key (BYOK); no shared proxy or bundled credentials.',
+  'AI provider connection checks now match the supported Nemotron model pool.',
+  'Clearer local key storage and setup guidance in Settings.'
 ];
 export function compareVersions(a: string, b: string) {
   const left = a.split('.').map(Number), right = b.split('.').map(Number);
