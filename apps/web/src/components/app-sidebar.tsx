@@ -1,6 +1,6 @@
 "use client"
 
-import { Home, PenSquare, MessageSquare, BarChart3, Bot, Settings, PanelLeftClose, PanelLeft, ExternalLink } from "lucide-react"
+import { Home, PenSquare, MessageSquare, BarChart3, Bot, Settings, PanelLeftClose, PanelLeft, ExternalLink, Network } from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
@@ -18,7 +18,7 @@ const navItems: { id: PageId; label: string; icon: React.ReactNode }[] = [
   { id: "create", label: "Create", icon: <PenSquare size={20} /> },
   { id: "inbox", label: "Inbox", icon: <MessageSquare size={20} /> },
   { id: "insights", label: "Insights", icon: <BarChart3 size={20} /> },
-  { id: "ai", label: "AI Assistant", icon: <Bot size={20} /> },
+  { id: "ai", label: "AI Assistant", icon: <Bot size={20} /> },\n  { id: "network", label: "Network Intelligence", icon: <Network size={20} /> },
   { id: "settings", label: "Settings", icon: <Settings size={20} /> },
 ]
 
@@ -34,7 +34,7 @@ export function AppSidebar() {
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
             S
           </div>
-          {open && <span className="text-base font-semibold">Synapse Social</span>}
+          {open && <span className="text-base font-semibold">Synapse AI</span>}
         </div>
       </SidebarHeader>
       <SidebarContent>
