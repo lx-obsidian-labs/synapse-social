@@ -24,10 +24,8 @@ jobs:
             throw "SYNAPSE_APP_URL must use HTTPS."
           }
           $uri = [uri]$env:SYNAPSE_APP_URL
-          if (-not $uri.IsAbsoluteUri -or $uri.Host -ne "www.lxobsidianportal.co.za") {
-            if (-not $env:SYNAPSE_APP_URL.StartsWith("https://")) {
-              throw "SYNAPSE_APP_URL must use HTTPS."
-            }
+          if (-not $uri.IsAbsoluteUri -or $uri.Scheme -ne "https") {
+            throw "SYNAPSE_APP_URL must be an absolute HTTPS URL."
           }
 
       - uses: actions/checkout@v4
@@ -46,8 +44,6 @@ jobs:
 
       - name: Build NSIS installer
         working-directory: apps/desktop-tauri/src-tauri
-        env:
-          SYNAPSE_APP_URL: ${{ env.SYNAPSE_APP_URL }}
         run: cargo tauri build --bundles nsis
 
       - name: Verify installer exists and report size
