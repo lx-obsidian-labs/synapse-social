@@ -1,60 +1,54 @@
 # Synapse Social
 
-**Social media automation and management tooling | LX Obsidian Labs**
+Social media management / automation prototype (monorepo) by **LX Obsidian Labs**.
 
-**Stage:** To confirm from current implementation and releases.  
-**Verification:** Monorepo manifest and documentation reviewed; individual features, browser-extension permissions and production integrations not independently tested.
+Synapse Social explores a chat-first workflow for managing social content and browser-assisted actions, combining a web app, browser extension, shared packages, and Supabase-backed components.
 
-## Purpose and scope
+> **Status:** Prototype / active development. Feature claims should be treated as implementation-in-progress unless independently verified.
 
-Synapse Social explores a web application and browser-extension workflow for social media management, AI assistance and automation. The repository's existing product roadmap mentions Facebook Page management, analytics and content generation. **Roadmap features are not automatically implemented features.**
+## What this demonstrates
 
-## Repository structure
+- **Monorepo engineering:** pnpm workspaces across apps/packages/docs/scripts/supabase.
+- **Product surface area:** web app + browser extension workflow.
+- **Automation/AI exploration:** chat-driven assistant patterns, skills/tooling concepts, and optional local extraction integration.
+- **Practical guardrails:** docs call out permissions, platform-policy, privacy, and verification concerns.
 
-The checked-in root manifest declares a pnpm workspace with `apps/`, `docs/`, `scripts/` and `supabase/` directories. Inspect each workspace package for actual runtime requirements and extension capabilities.
+## Repository structure (root manifest)
+
+- `apps/` — application workspaces (web/extension etc.)
+- `docs/` — architecture, orchestration/UI review, skills library, integration notes
+- `scripts/` — project scripts
+- `supabase/` — backend/schema-related assets
+- `packages/` (workspace pattern)
 
 ## Local development
-
-For the 1.4 chat-first extension test build, see the [orchestration and UI review](docs/orchestration-and-ui-review.md), [Skills Library guide](docs/skills-library.md)
-and [extension installation instructions](apps/extension/INSTALL.md).
-
-Install a compatible Node.js runtime and pnpm, then run:
 
 ```bash
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Root scripts available for verification:
+Root scripts (from `package.json`): `build`, `lint`, `typecheck`, `test`, `test:extension`.
 
-```bash
-pnpm build
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm test:extension
-```
+> Passing results were not re-established in this review; run and capture outputs before claiming verification.
 
-These commands are defined in the root manifest; **passing results have not been established in this review**.
+## Optional Scraping integration
 
-## Optional web extraction engine\n\nSynapse can connect to the upstream [Scrapling](https://github.com/D4Vinci/Scrapling) MCP server through the local companion for HTTP fetching, JavaScript-rendered browsing and structured extraction. See [Scrapling integration and security guide](docs/scrapling-integration.md). This is an optional local integration foundation; it is not yet a hosted, always-on scraping service.\n\n## Architecture and security review
+The project documents an optional local companion connection to upstream Scraping/MCP for HTTP fetch, JS-rendered browsing, and structured extraction. This is an optional local integration foundation, not a hosted always-on scraping service. See [`docs/scraping-integration.md`](docs/scraping-integration.md).
 
-- **Web:** Check authentication, data access, authorization and error states.
-- **Browser extension:** Inspect Manifest V3 permissions, content scripts, message validation and host access before distribution.
-- **AI integration:** Verify provider configuration, request limits, user consent and treatment of generated content.
-- **Social platform access:** Confirm compliance with applicable platform policies and authorization boundaries. Never imply official platform endorsement.
-- **Supabase:** Review schema migrations, row-level security and credential separation.
-- **Privacy:** Document data collected from accounts/pages, retention and deletion behavior.
-- **Testing:** Capture reproducible build, lint, typecheck and test results per package.
+## Review notes (important)
 
-## Delivery milestones
+- Inspect Manifest V3 permissions, host access, and message validation before distributing the extension.
+- Verify social-platform authorization/compliance boundaries; no platform endorsement implied.
+- Confirm auth, data access, RLS, credential handling, and retention behavior before real use.
+- Treat roadmap items as planned unless backed by code/tests/demos.
 
-1. Produce a source-backed feature matrix (implemented / experimental / planned).
-2. Test the extension against supported browser versions using a dedicated test account.
-3. Verify API permissions and social platform compliance.
-4. Document screenshots, installation, release packaging and rollback.
-5. Publish a case study only for demonstrated behavior and independently attributable work.
+## Good next evidence to add
 
-## Maintainer
+- Source-backed feature matrix (implemented / experimental / planned)
+- Screenshots or short demo video
+- Reproducible test/build results per package
+- Extension install + permission rationale
+- Release packaging and changelog
 
-**LX Obsidian Labs** · [Engineering portfolio](https://github.com/lx-obsidian-labs/lx-obsidian-labs) · [Contact](mailto:vilanenathan@gmail.com)
+Maintainer: [LX Obsidian Labs](https://github.com/lx-obsidian-labs) (Nathan Vilane) · vilanenathan@gmail.com
