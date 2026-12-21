@@ -2,10 +2,10 @@
 
 **Social media automation and management tooling | LX Obsidian Labs**
 
-**Stage:** To confirm from current implementation and releases.  
-**Verification:** Monorepo manifest and documentation reviewed; individual features, browser-extension permissions and production integrations not independently tested.
+**Stage:** Active development / integration hardening.  
+**Verification:** Source and architecture/security documentation reviewed; production integrations and security controls still require independent verification.
 
-## Purpose and scope
+## Documentation\n\n- [Documentation index](docs/DOCS_INDEX.md)\n- [Implementation status](docs/IMPLEMENTATION_STATUS.md)\n- [Studio product specification](docs/SYNAPSE_STUDIO_PRODUCT_SPEC.md)\n- [Architecture and integration audit](docs/architecture-and-integration-audit.md)\n- [NVIDIA proxy security deployment](docs/nvidia-proxy-security-deployment.md)\n- [Test and release checklist](docs/synapse-test-release-checklist.md)\n\n## Purpose and scope
 
 Synapse Social explores a web application and browser-extension workflow for social media management, AI assistance and automation. The repository's existing product roadmap mentions Facebook Page management, analytics and content generation. **Roadmap features are not automatically implemented features.**
 
