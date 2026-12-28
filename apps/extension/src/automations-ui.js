@@ -1,6 +1,6 @@
 /* Plain-language automation library for the Synapse extension side panel. */
 (() => {
-  const root = document.querySelector('#tab-tools .hub-scroll');
+  const root = document.querySelector('#tab-tools .tools-scroll');
   if (!root || document.getElementById('synapse-automations')) return;
 
   const STORE = 'synapse_automations_v1';
