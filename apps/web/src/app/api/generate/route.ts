@@ -3,6 +3,10 @@ import { getAuthenticatedSession, hasTrustedRequestOrigin, consumeAiQuota } from
 
 export const runtime = "nodejs"
 
+const platforms = ["Instagram", "Facebook", "LinkedIn", "TikTok", "X"] as const
+const goals = ["Engagement", "Brand awareness", "Lead generation", "Sales"] as const
+const formats = ["Feed post", "Short video script", "Carousel outline", "Story", "Thread"] as const
+
 export async function POST(req: NextRequest) {
   const session = await getAuthenticatedSession(req)
   if ("error" in session) return NextResponse.json({ error: session.error }, { status: session.status })
@@ -15,6 +19,14 @@ export async function POST(req: NextRequest) {
     const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : ""
     if (!prompt) return NextResponse.json({ error: "Prompt is required." }, { status: 400 })
     if (prompt.length > 12_000) return NextResponse.json({ error: "Prompt exceeds the 12,000 character limit." }, { status: 413 })
+
+    const platform = platforms.find((value) => value === body?.platform) || "Instagram"
+    const goal = goals.find((value) => value === body?.goal) || "Engagement"
+    const format = formats.find((value) => value === body?.format) || "Feed post"
+    const audience = typeof body?.audience === "string" ? body.audience.trim().slice(0, 300) : ""
+    const brandName = typeof body?.brandName === "string" ? body.brandName.trim().slice(0, 120) : ""
+    const niche = typeof body?.niche === "string" ? body.niche.trim().slice(0, 200) : ""
+
     const quota = await consumeAiQuota(session.userId, session.token)
     if (quota === "unavailable") return NextResponse.json({ error: "AI quota service is unavailable. Please retry later." }, { status: 503 })
     if (quota === "limited") return NextResponse.json({ error: "You have reached the AI request limit. Please try again later." }, { status: 429 })
@@ -32,10 +44,32 @@ export async function POST(req: NextRequest) {
         body: JSON.stringify({
           model: process.env.NVIDIA_MODEL || "meta/llama-3.1-8b-instruct",
           messages: [
-            { role: "system", content: "You are Synapse, a professional social media content specialist. Generate engaging content based on the user's brief. Respect supplied brand facts and platform requirements. Do not invent product claims. Use emojis sparingly and include relevant hashtags only when appropriate. Return content without prefatory explanations." },
-            { role: "user", content: prompt },
+            {
+              role: "system",
+              content: [
+                "You are Synapse, a professional social media strategist and content producer.",
+                "Create one ready-to-edit content draft for the requested platform, objective and format.",
+                "Adapt the hook, structure, tone, length, CTA and hashtag approach to the selected platform and format.",
+                "Use only facts supplied by the user or brand context. Never invent product features, prices, testimonials, results, links or guarantees.",
+                "If essential offer details are missing, use a clear bracketed placeholder rather than inventing them.",
+                "Avoid engagement bait, spammy hashtag stuffing and unsupported claims.",
+                "Return the draft only, without prefatory explanations.",
+              ].join(" "),
+            },
+            {
+              role: "user",
+              content: [
+                "Platform: " + platform,
+                "Campaign goal: " + goal,
+                "Format: " + format,
+                "Brand: " + (brandName || "Not supplied"),
+                "Industry: " + (niche || "Not supplied"),
+                "Target audience: " + (audience || "Not supplied"),
+                "Brief and required facts: " + prompt,
+              ].join("\n"),
+            },
           ],
-          max_tokens: 512, temperature: 0.7,
+          max_tokens: 900, temperature: 0.7,
         }),
         signal: controller.signal,
       })
