@@ -2,7 +2,6 @@
 
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/app-sidebar"
-import { HomePage } from "@/views/Home"
 import { CreatePage } from "@/views/Create"
 import { InboxPage } from "@/views/Inbox"
 import { InsightsPage } from "@/views/Insights"
@@ -11,7 +10,6 @@ import { SettingsPage } from "@/views/Settings"
 import { NetworkPage } from "@/views/Network"
 import { WorkflowsPage } from "@/views/Workflows"
 import { AgentsPage } from "@/views/Agents"
-import { FloatingAssistant } from "@/components/floating-assistant"
 import { AuthGate } from "@/components/auth-gate"
 import { useAppStore, type PageId } from "@/store"
 import { Bell, ChevronDown, Command } from "lucide-react"
@@ -51,7 +49,6 @@ export default function App() {
             <div className="p-4 sm:p-6">{pages[currentPage]}</div>
           </main>
         </div>
-        <FloatingAssistant/>
       </SidebarProvider>
     </AuthGate>
   )
