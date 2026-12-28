@@ -163,8 +163,8 @@ let consecutiveFailures = 0         // resets on success
 const MAX_ACTION_RETRIES = 2       // corrective re-plans per step before giving up
 
 // --- Pacing + site helpers (stop new-chat thrash, slow decisions) ---
-const PLAN_DELAY_MS = 150   // deliberate "thinking" pause before each decision
-const EXEC_DELAY_MS = 75    // small beat before executing an action (visual pacing)
+// No artificial planner/executor pacing: model and browser operations already provide
+// their own async boundaries. Keep only explicit, condition-based waits.
 const sleep = (ms) => new Promise(r => setTimeout(r, ms))
 
 function hostOf(url) {
@@ -1572,25 +1572,39 @@ async function observePage() {
 // Poll until ChatGPT's response has fully generated: streaming has stopped AND
 // the visible text has stabilized between observations. This guarantees we read
 // the COMPLETE reply before the next action, rather than acting on a partial one.
-async function waitForChatResponse(baselineAssistantText = '', maxMs = 120000) {
+async function waitForChatResponse(baselineAssistantText = '', maxMs = 5 * 60 * 1000) {
   const start = Date.now()
   let lastText = ''
   let stable = 0
   let continuationClicks = 0
+  let pollMs = 1200
+  let lastProgressNotice = start
+  let transientObserveErrors = 0
+
   while (Date.now() - start < maxMs) {
-    await sleep(1200)
+    await sleep(pollMs)
     const s = await observePage()
-    if (s.errors?.length) return false
+    if (s.errors?.length) {
+      const reason = s.errors.filter(Boolean).join('; ')
+      // A closed tab / invalidated extension context cannot recover by polling.
+      if (/context invalidated|no active tab|extension context/i.test(reason)) return false
+      // Short-lived content-script/navigation errors are transient. Back off
+      // instead of failing the whole task while the page is still settling.
+      transientObserveErrors++
+      pollMs = Math.min(5000, 1200 + transientObserveErrors * 600)
+      if (transientObserveErrors >= 8) return false
+      continue
+    }
+    transientObserveErrors = 0
+
     if (!s.streaming && !s.loading) {
       const t = String(s.textSummary || '').trim()
       const latestAssistant = String(s.chatState?.latestAssistantText || '')
       const assistantChanged = latestAssistant
         ? latestAssistant !== String(baselineAssistantText || '')
-        : true // fallback for chat sites that do not expose ChatGPT's author-role markers
+        : true // fallback for chat sites without author-role markers
       const continueVisible = (s.buttons || []).some(button =>
         /continue generating/i.test(String(button.text || button.label || button.ariaLabel || '')))
-      // Only click Continue when the current observation proves that the
-      // control is actually visible. Never probe-click a guessed label.
       if (continueVisible && continuationClicks < 3) {
         const clicked = await sendToBackground('TOOL_EXECUTE', {
           tool: 'find_and_click', args: ['Continue generating']
@@ -1599,6 +1613,7 @@ async function waitForChatResponse(baselineAssistantText = '', maxMs = 120000) {
           continuationClicks++
           lastText = ''
           stable = 0
+          pollMs = 1200
           continue
         }
       }
@@ -1608,8 +1623,19 @@ async function waitForChatResponse(baselineAssistantText = '', maxMs = 120000) {
         lastText = t
         stable = 0
       }
+      // Fast first checks, then modestly back off for a long-running generation.
+      pollMs = Math.min(4000, pollMs + 350)
     } else {
       stable = 0
+      lastText = String(s.textSummary || '').trim()
+      pollMs = Math.min(5000, pollMs + 500)
+    }
+
+    // Keep the user informed without flooding the chat or slowing polling.
+    if (Date.now() - lastProgressNotice >= 30000) {
+      const elapsedSeconds = Math.round((Date.now() - start) / 1000)
+      setHudAction(`⏳ AI IS STILL WORKING · ${elapsedSeconds}s · CHECKING AUTOMATICALLY`)
+      lastProgressNotice = Date.now()
     }
   }
   return false
@@ -1852,7 +1878,6 @@ async function runAgentLoop(objective, initialUserMessage) {
     // 2. Plan
     transition(AgentState.PLANNING)
     setHudAction('⟢ COMPUTING NEXT ACTION…')
-    await sleep(PLAN_DELAY_MS)
     const downloads = await inspectTaskDownloads(agentContext)
     const downloadPending = downloads.some(item => item.verified && item.state === 'in_progress')
     let action = downloadPending ? { type: 'wait', target: '', value: '1500' } : await planNextAction(pageState, agentContext)
@@ -2079,7 +2104,6 @@ async function runAgentLoop(objective, initialUserMessage) {
       await runCheckpoint()
       const tag = retry > 0 ? ` (retry ${retry})` : ''
       setHudAction('▶ ' + stepLabel + tag)
-      if (EXEC_DELAY_MS) await sleep(EXEC_DELAY_MS)
       result = await executeAction(actionToRun)
       await runCheckpoint()
       recordAction(actionToRun.type, actionToRun.target, actionToRun.value, result.success, result.error)
