@@ -2305,9 +2305,10 @@ $('hud-learn').addEventListener('click', async () => {
 
 document.querySelectorAll('.tab').forEach((tab) => {
   tab.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'))
+    document.querySelectorAll('.tab').forEach((t) => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false') })
     document.querySelectorAll('.tab-content').forEach((t) => t.classList.remove('active'))
     tab.classList.add('active')
+    tab.setAttribute('aria-selected', 'true')
     $(`tab-${tab.dataset.tab}`).classList.add('active')
     if (tab.dataset.tab === 'settings') { renderSettingsTab(); renderMemoryTab() }
   })
