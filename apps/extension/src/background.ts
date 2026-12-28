@@ -235,7 +235,9 @@ async function nvidiaChat(
       signal: controller.signal,
     }
     const res = await fetch(endpoint.url, requestInit)
-    clearTimeout(timer)
+    // Keep the deadline active until the entire response body (including an SSE
+    // stream) has been consumed. Clearing it after headers arrive can leave a
+    // stalled model stream hanging forever and block the agent's next action.
     if (!res.ok) {
       markModelFailed(model.name, res.status)
       const t = await res.text().catch(() => '')
@@ -321,6 +323,8 @@ async function nvidiaChat(
           : `${errorName}: ${msg.slice(0, 220)}`
     console.error(`Model ${model.name} ${tag}:`, detail)
     return { success: false, error: `${model.name}: ${detail}` }
+  } finally {
+    clearTimeout(timer)
   }
 }
 
