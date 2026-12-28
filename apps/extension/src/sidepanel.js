@@ -2483,7 +2483,7 @@ document.querySelectorAll('#set-theme .opt-btn').forEach((b) => {
     const isLight = b.dataset.value === 'light'
     document.body.classList.toggle('light', isLight)
     localStorage.setItem('synapse-theme', isLight ? 'light' : 'dark')
-    const tog = $('theme-toggle'); if (tog) tog.textContent = isLight ? '🌙' : '☀️'
+    updateThemeToggleIcon(isLight)
   })
 })
 
@@ -4096,13 +4096,23 @@ setTimeout(() => {
 
 // --- Dark Mode Toggle (dark is the default; toggles to a light theme) ---
 
+function updateThemeToggleIcon(isLight) {
+  const toggle = $('theme-toggle')
+  if (!toggle) return
+  const moon = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>'
+  const sun = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>'
+  toggle.innerHTML = isLight ? moon : sun
+  toggle.title = isLight ? 'Switch to dark theme' : 'Switch to light theme'
+  toggle.setAttribute('aria-label', toggle.title)
+}
+
 function initTheme() {
   const saved = localStorage.getItem('synapse-theme')
   if (saved === 'light') {
     document.body.classList.add('light')
-    $('theme-toggle').textContent = '🌙'
+    updateThemeToggleIcon(true)
   } else {
-    $('theme-toggle').textContent = '☀️'
+    updateThemeToggleIcon(false)
   }
 }
 
