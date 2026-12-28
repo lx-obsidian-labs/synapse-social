@@ -78,6 +78,7 @@
 
 
   // Bring intentionally selected page text into chat from the browser context menu.
+  const input = $('chat-input');
   if (input && chrome.storage?.local) {
     let selectionConsumed = false;
     const consumeSelection = async pending => {
@@ -104,7 +105,6 @@
 
   // Slash-command palette: quick, discoverable actions inspired by modern AI sidebars.
   const composer = document.querySelector('.chat-input-area');
-  const input = $('chat-input');
   if (composer && input && !document.getElementById('synapse-command-palette')) {
     const commands = [
       {name:'/summarize', label:'Summarize this page', description:'Key points with source URL', mode:'browser', prompt:'Summarize the current webpage. Extract the key points, important details and conclusions. Include the source URL.'},
