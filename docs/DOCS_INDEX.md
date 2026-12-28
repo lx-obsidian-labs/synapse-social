@@ -4,7 +4,7 @@
 **Verification:** Source review and documented CI gates exist; production security and release acceptance remain incomplete.
 
 ## Product and experience
-- [Studio Product Specification](SYNAPSE_STUDIO_PRODUCT_SPEC.md) — proposed Synapse Studio product direction.
+- [Studio Product Specification](SYNAPSE_STUDIO_PRODUCT_SPEC.md) — product direction and competitive experience specification.\n- [Automation Platform](SYNAPSE_AUTOMATION_PLATFORM.md) — chat-first UX, Automa-inspired workflows, browser pairing, scheduling architecture, safety and delivery phases.
 - [Orchestration and UI Review](orchestration-and-ui-review.md) — current extension orchestration and UI review.
 - [Skills Library](skills-library.md) — skill system and authoring guidance.
 
