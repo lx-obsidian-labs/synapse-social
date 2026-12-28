@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowRight, BarChart3, CalendarDays, CheckCircle2, CircleDot, MessageSquare, PenSquare, Sparkles, Target, Users, WandSparkles } from "lucide-react"
+import { ArrowRight, BarChart3, CalendarDays, CheckCircle2, CircleDot, MessageSquare, PenSquare, Sparkles, Target, Users, Sparkles } from "lucide-react"
 import { useAppStore } from "@/store"
 
 const panel = "rounded-2xl border border-white/[0.08] bg-[#101827] shadow-[0_16px_50px_-30px_rgba(0,0,0,.85)]"
@@ -48,7 +48,7 @@ export function HomePage() {
         </header>
 
         <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <ActionCard icon={WandSparkles} eyebrow="Create" title="AI content studio" description="Turn a brief into a caption, campaign angle or platform-specific post. Review the result before using it." action="Open content studio" onClick={() => setCurrentPage("create")} tone="bg-blue-400/10 text-blue-300" />
+          <ActionCard icon={Sparkles} eyebrow="Create" title="AI content studio" description="Turn a brief into a caption, campaign angle or platform-specific post. Review the result before using it." action="Open content studio" onClick={() => setCurrentPage("create")} tone="bg-blue-400/10 text-blue-300" />
           <ActionCard icon={CalendarDays} eyebrow="Plan" title="Publishing workflow" description="Prepare a consistent publishing routine and keep upcoming content organised. Channel publishing depends on verified integrations." action="View workflows" onClick={() => setCurrentPage("workflows")} tone="bg-violet-400/10 text-violet-300" />
           <ActionCard icon={MessageSquare} eyebrow="Engage" title="Audience inbox" description="Review the inbox workspace and prepare thoughtful replies. Live message access must be connected and verified." action="Open inbox" onClick={() => setCurrentPage("inbox")} tone="bg-cyan-400/10 text-cyan-300" />
           <ActionCard icon={BarChart3} eyebrow="Improve" title="Performance insights" description="Explore the analytics workspace and identify the metrics that should guide your next campaign." action="View insights" onClick={() => setCurrentPage("insights")} tone="bg-emerald-400/10 text-emerald-300" />
