@@ -534,7 +534,7 @@ function forwardToContentScript(type: string, sendResponse: (response: any) => v
       return
     }
     const activeUrl = String(tabs[0].url || '')
-    if (!/^https?:\\/\\//i.test(activeUrl)) {
+    if (!/^https?:\/\//i.test(activeUrl)) {
       sendResponse({ success: false, error: 'This browser page does not allow extension access. Open a normal HTTP or HTTPS webpage and try again.' })
       return
     }
