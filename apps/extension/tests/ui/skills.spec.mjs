@@ -370,7 +370,7 @@ test('compact icon navigation renders as a three-column accessible grid', async 
     await expect(button).toHaveAttribute('aria-label', label)
     await expect(button).toHaveAttribute('title', label)
     await expect(button.locator('.syn-icon')).toHaveCount(1)
-    await expect(button.locator('.syn-tab-label')).toBeHidden()
+    await expect(button.locator('.syn-tab-label')).toHaveCount(0)
   }
   await nav.locator('.tab[data-tab="tools"]').click()
   await expect(nav.locator('.tab[data-tab="tools"]')).toHaveAttribute('aria-selected', 'true')
