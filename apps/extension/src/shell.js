@@ -29,6 +29,10 @@
     disclosure('tools-create', 'Post generator', 'Create and refine platform-ready copy', [$('tab-generate')]),
     disclosure('tools-content', 'Content helpers', 'Replies, hooks, repurposing and exports', [$('tab-content')])
   );
+  const automationHost = document.createElement('div');
+  automationHost.id = 'synapse-automations-host';
+  automationHost.className = 'automation-host';
+  toolHub.append(disclosure('tools-automations', 'Automations', 'Save and rerun plain-language browser tasks', [automationHost]));
   tools.append(toolHub);
   const settings = $('tab-settings').querySelector('.settings-scroll');
   const mcp = $('mcp-settings');
