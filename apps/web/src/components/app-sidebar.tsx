@@ -1,6 +1,6 @@
 "use client"
 
-import { Home, PenSquare, MessageSquare, BarChart3, Bot, Settings, PanelLeftClose, PanelLeft, ExternalLink, Network, Workflow, Sparkles, Orbit } from "lucide-react"
+import { Home, PenSquare, MessageSquare, BarChart3, Bot, Settings, PanelLeftClose, PanelLeft, ExternalLink, Network, Workflow, Sparkles } from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
@@ -14,14 +14,14 @@ import {
 import { useAppStore, type PageId } from "@/store"
 
 const navItems: { id: PageId; label: string; icon: React.ReactNode }[] = [
-  { id: "home", label: "Overview", icon: <Home size={20} /> },
+  { id: "home", label: "Dashboard", icon: <Home size={20} /> },
   { id: "create", label: "Content Studio", icon: <PenSquare size={20} /> },
-  { id: "inbox", label: "Inbox", icon: <MessageSquare size={20} /> },
+  { id: "inbox", label: "Audience Inbox", icon: <MessageSquare size={20} /> },
   { id: "insights", label: "Analytics", icon: <BarChart3 size={20} /> },
-  { id: "agents", label: "Agents", icon: <Bot size={20} /> },
-  { id: "ai", label: "AI Console", icon: <Sparkles size={20} /> },
-  { id: "workflows", label: "Workflows", icon: <Workflow size={20} /> },
-  { id: "network", label: "Network Intelligence", icon: <Network size={20} /> },
+  { id: "network", label: "Channels", icon: <Network size={20} /> },
+  { id: "workflows", label: "Campaign Workflows", icon: <Workflow size={20} /> },
+  { id: "ai", label: "AI Assistant", icon: <Sparkles size={20} /> },
+  { id: "agents", label: "AI Agents", icon: <Bot size={20} /> },
   { id: "settings", label: "Settings", icon: <Settings size={20} /> },
 ]
 
@@ -34,10 +34,8 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader>
         <div className="flex items-center justify-center gap-2">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
-            S
-          </div>
-          {open && <span className="text-base font-semibold">Synapse AI</span>}
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">S</div>
+          {open && <span className="text-base font-semibold">Synapse Social</span>}
         </div>
       </SidebarHeader>
       <SidebarContent>
@@ -58,45 +56,21 @@ export function AppSidebar() {
       </SidebarContent>
       <SidebarFooter>
         <div className="flex items-center justify-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium">
-            N
-          </div>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium">N</div>
           {open && (
             <div className="flex flex-1 flex-col">
               <span className="text-sm font-medium">Nathan</span>
               <span className="text-xs text-muted-foreground">Workspace Admin</span>
             </div>
           )}
-          {open && (
-            <button
-              onClick={() => setOpen(false)}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-              title="Collapse sidebar"
-            >
-              <PanelLeftClose size={16} />
-            </button>
-          )}
+          {open && <button onClick={() => setOpen(false)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" title="Collapse sidebar"><PanelLeftClose size={16} /></button>}
         </div>
         {open && (
-          <a
-            href="https://www.lxobsidianportal.co.za"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-2 flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-          >
-            <ExternalLink size={12} />
-            Visit LX Obsidian Portal
+          <a href="https://www.lxobsidianportal.co.za" target="_blank" rel="noopener noreferrer" className="mt-2 flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+            <ExternalLink size={12} /> Visit LX Obsidian Portal
           </a>
         )}
-        {!open && (
-          <button
-            onClick={() => setOpen(true)}
-            className="mx-auto flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-            title="Expand sidebar"
-          >
-            <PanelLeft size={16} />
-          </button>
-        )}
+        {!open && <button onClick={() => setOpen(true)} className="mx-auto flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" title="Expand sidebar"><PanelLeft size={16} /></button>}
       </SidebarFooter>
     </Sidebar>
   )
