@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { ArrowUpRight, BarChart3, CalendarDays, CheckCircle2, CircleDashed, Clock3, FileText, MessageSquare, PenSquare, Plus, Sparkles, Target, Users, WandSparkles } from "lucide-react"
+import { ArrowUpRight, BarChart3, CalendarDays, CheckCircle2, CircleDashed, Clock3, FileText, MessageSquare, PenSquare, Plus, Sparkles, Target, Users, Sparkles } from "lucide-react"
 import { useAppStore } from "@/store"
 
 type LocalDraft = { id: string; content: string; platform?: string; savedAt?: string; status?: string }
@@ -54,7 +54,7 @@ export function HomePage() {
           <div className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full border border-blue-300/[.08]"/>
           <div className="pointer-events-none absolute -right-8 -top-16 h-56 w-56 rounded-full border border-blue-300/[.08]"/>
           <div className="relative z-10 max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-blue-300/15 bg-blue-300/[.07] px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[.16em] text-blue-200"><WandSparkles size={12}/> A clearer way to run your social presence</div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-blue-300/15 bg-blue-300/[.07] px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[.16em] text-blue-200"><Sparkles size={12}/> A clearer way to run your social presence</div>
             <h2 className="mt-4 text-2xl font-semibold leading-tight tracking-tight text-white sm:text-3xl">Turn good ideas into<br className="hidden sm:block"/> consistent content.</h2>
             <p className="mt-3 max-w-xl text-xs leading-6 text-slate-300">Build platform-aware drafts, keep your brand voice close, and bring your social workflow into one calm, focused workspace.</p>
             <div className="mt-5 flex flex-wrap gap-2">
