@@ -1,6 +1,6 @@
 "use client"
 
-import { MessageSquare, Search, Sparkles, Inbox, Link2, ShieldCheck, ArrowUpRight, MessagesSquare, CircleHelp } from "lucide-react"
+import { MessageSquare, Search, Sparkles, Inbox, Link2, ShieldCheck, ArrowUpRight, MessagesSquare, HelpCircle } from "lucide-react"
 import { useAppStore } from "@/store"
 
 export function InboxPage() {
@@ -13,7 +13,7 @@ export function InboxPage() {
       </header>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        {[{label:"Conversations",icon:MessageSquare},{label:"Unread",icon:Inbox},{label:"Awaiting reply",icon:CircleHelp}].map(({label,icon:Icon})=><div key={label} className="rounded-2xl border border-white/[.07] bg-[#10141E] p-4"><div className="flex items-center justify-between"><span className="text-[10px] text-slate-400">{label}</span><Icon size={15} className="text-slate-500"/></div><div className="mt-3 text-2xl font-semibold text-slate-600">—</div><div className="mt-1 text-[9px] text-slate-600">Waiting for live channel data</div></div>)}
+        {[{label:"Conversations",icon:MessageSquare},{label:"Unread",icon:Inbox},{label:"Awaiting reply",icon:HelpCircle}].map(({label,icon:Icon})=><div key={label} className="rounded-2xl border border-white/[.07] bg-[#10141E] p-4"><div className="flex items-center justify-between"><span className="text-[10px] text-slate-400">{label}</span><Icon size={15} className="text-slate-500"/></div><div className="mt-3 text-2xl font-semibold text-slate-600">—</div><div className="mt-1 text-[9px] text-slate-600">Waiting for live channel data</div></div>)}
       </div>
 
       <section className="overflow-hidden rounded-2xl border border-white/[.07] bg-[#10141E]">
