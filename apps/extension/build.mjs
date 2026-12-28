@@ -90,7 +90,7 @@ async function copyAssets() {
     cpSync(publicDir, distDir, { recursive: true })
   }
 
-  const assetsWithPlaceholders = ['sidepanel.html', 'popup.html', 'popup.js', 'sidepanel.js', 'shell.js', 'browser-flow.js', 'skills.js', 'skills-ui.js', 'orchestration.js', 'retrieval.js', 'updates-ui.js', 'obsidian.css']
+  const assetsWithPlaceholders = ['sidepanel.html', 'popup.html', 'popup.js', 'sidepanel.js', 'shell.js', 'browser-flow.js', 'skills.js', 'skills-ui.js', 'automations-ui.js', 'orchestration.js', 'retrieval.js', 'updates-ui.js', 'obsidian.css']
   for (const file of assetsWithPlaceholders) {
     const srcPath = resolve(srcDir, file)
     if (existsSync(srcPath)) {
