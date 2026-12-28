@@ -1,28 +1,15 @@
 "use client"
 
-import { Home, PenSquare, MessageSquare, BarChart3, Bot, Settings, PanelLeftClose, PanelLeft, ExternalLink, Network, Workflow, Sparkles, Layers3, X } from "lucide-react"
+import { MessageSquare, Workflow, Settings, Layers3, ExternalLink, PanelLeftClose, PanelLeft, X } from "lucide-react"
 import {
-  Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem,
-  SidebarGroup, SidebarGroupLabel, useSidebar,
+  Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar,
 } from "@/components/ui/sidebar"
 import { useAppStore, type PageId } from "@/store"
 
-const groups: { label: string; items: { id: PageId; label: string; icon: React.ReactNode }[] }[] = [
-  { label: "Workspace", items: [
-    { id: "home", label: "Overview", icon: <Home size={18}/> },
-    { id: "create", label: "Content Studio", icon: <PenSquare size={18}/> },
-    { id: "workflows", label: "Campaigns", icon: <Workflow size={18}/> },
-  ]},
-  { label: "Engage & measure", items: [
-    { id: "inbox", label: "Audience inbox", icon: <MessageSquare size={18}/> },
-    { id: "insights", label: "Analytics", icon: <BarChart3 size={18}/> },
-    { id: "network", label: "Channels", icon: <Network size={18}/> },
-  ]},
-  { label: "Intelligence", items: [
-    { id: "ai", label: "AI Assistant", icon: <Sparkles size={18}/> },
-    { id: "agents", label: "AI Agents", icon: <Bot size={18}/> },
-    { id: "settings", label: "Settings", icon: <Settings size={18}/> },
-  ]},
+const items: { id: PageId; label: string; icon: React.ReactNode }[] = [
+  { id: "home", label: "Chat", icon: <MessageSquare size={18}/> },
+  { id: "workflows", label: "Automations", icon: <Workflow size={18}/> },
+  { id: "settings", label: "Settings", icon: <Settings size={18}/> },
 ]
 
 export function AppSidebar() {
@@ -35,20 +22,19 @@ export function AppSidebar() {
       <SidebarHeader className="h-[72px] border-b border-white/[.07] px-4">
         <div className="flex w-full items-center gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#4C83FF] to-[#2054D8] text-white shadow-lg shadow-blue-950/50"><Layers3 size={18}/></div>
-          {open && <div className="min-w-0 flex-1"><div className="truncate text-sm font-semibold tracking-tight text-white">Synapse Social</div><div className="mt-0.5 text-[9px] font-medium uppercase tracking-[.16em] text-slate-500">by LX Obsidian Labs</div></div>}{isMobile && <button onClick={() => setOpen(false)} aria-label="Close navigation" className="ml-auto flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-white/[.06] hover:text-white"><X size={15}/></button>}
+          {open && <div className="min-w-0 flex-1"><div className="truncate text-sm font-semibold tracking-tight text-white">Synapse Social</div><div className="mt-0.5 text-[9px] font-medium uppercase tracking-[.16em] text-slate-500">by LX Obsidian Labs</div></div>}
+          {isMobile && <button onClick={() => setOpen(false)} aria-label="Close navigation" className="ml-auto flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-white/[.06] hover:text-white"><X size={15}/></button>}
         </div>
       </SidebarHeader>
       <SidebarContent className="px-3 py-4">
-        {groups.map((group) => <SidebarGroup key={group.label} className="mb-4 px-0">
-          {open && <SidebarGroupLabel className="mb-2 px-3 text-[9px] font-semibold uppercase tracking-[.18em] text-slate-600">{group.label}</SidebarGroupLabel>}
-          <SidebarMenu>
-            {group.items.map((item) => <SidebarMenuItem key={item.id}>
-              <SidebarMenuButton isActive={currentPage === item.id} onClick={() => setCurrentPage(item.id)} title={!open ? item.label : undefined} className="mb-1 h-10 rounded-xl px-3 text-[12px] data-[active=true]:border data-[active=true]:border-blue-400/15 data-[active=true]:bg-blue-500/[.13] data-[active=true]:text-blue-200 data-[active=true]:shadow-none">
-                <span className="shrink-0">{item.icon}</span>{open && <span>{item.label}</span>}
-              </SidebarMenuButton>
-            </SidebarMenuItem>)}
-          </SidebarMenu>
-        </SidebarGroup>)}
+        <div className="mb-3 px-3 text-[9px] font-semibold uppercase tracking-[.18em] text-slate-600">{open ? "Workspace" : ""}</div>
+        <SidebarMenu>
+          {items.map((item) => <SidebarMenuItem key={item.id}>
+            <SidebarMenuButton isActive={currentPage === item.id || (item.id === "home" && currentPage === "ai")} onClick={() => setCurrentPage(item.id)} title={!open ? item.label : undefined} className="mb-1 h-10 rounded-xl px-3 text-[12px] data-[active=true]:border data-[active=true]:border-blue-400/15 data-[active=true]:bg-blue-500/[.13] data-[active=true]:text-blue-200 data-[active=true]:shadow-none">
+              <span className="shrink-0">{item.icon}</span>{open && <span>{item.label}</span>}
+            </SidebarMenuButton>
+          </SidebarMenuItem>)}
+        </SidebarMenu>
       </SidebarContent>
       <SidebarFooter className="block border-t border-white/[.07] px-3 py-3">
         <div className="flex items-center gap-2">
