@@ -1,3 +1,11 @@
+    const connection = document.getElementById('popup-connection')
+    const connectionLabel = document.getElementById('popup-connection-label')
+    const setConnection = (state, label) => {
+      connection.classList.remove('is-checking', 'is-connected', 'is-warning', 'is-error')
+      connection.classList.add('is-' + state)
+      connectionLabel.textContent = label
+    }
+    setConnection('checking', 'Checking…')
     const pageAvatar = document.getElementById('page-avatar')
     const pageName = document.getElementById('page-name')
     const pageStatus = document.getElementById('page-status')
@@ -62,18 +70,29 @@
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       if (!tabs[0]?.id) {
         pageStatus.textContent = 'No active tab'
+        setConnection('error', 'Unavailable')
         return
       }
 
+      const activeUrl = tabs[0].url || ''
+      const restrictedPage = /^(chrome|edge|about|devtools|chrome-extension):\/\//i.test(activeUrl) ||
+        /chromewebstore\.google\.com/i.test(activeUrl)
       chrome.tabs.sendMessage(tabs[0].id, { type: 'SYNAPSE_PING' }, (response) => {
         if (chrome.runtime.lastError || !response?.active) {
-          pageStatus.textContent = 'No page detected'
           pageAvatar.textContent = '?'
+          if (restrictedPage) {
+            pageStatus.textContent = 'Browser-restricted page'
+            setConnection('warning', 'Restricted page')
+          } else {
+            pageStatus.textContent = 'Refresh this webpage to connect Synapse'
+            setConnection('error', 'Not connected')
+          }
           updatePopup('unknown')
           return
         }
 
-        pageStatus.textContent = 'Active'
+        setConnection('connected', 'Connected')
+        pageStatus.textContent = 'Page connection ready'
         pageAvatar.textContent = 'S'
 
         chrome.tabs.sendMessage(tabs[0].id, { type: 'EXTRACT_PAGE_DATA' }, (dataResp) => {

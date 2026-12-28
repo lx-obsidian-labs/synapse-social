@@ -126,3 +126,27 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 .obsidian-popup .logo,.obsidian-popup .avatar { color:var(--primary)!important; background:var(--primary-light)!important; }
 .obsidian-popup .card { background:var(--surface)!important; border-color:var(--border)!important; }
 @media(max-width:480px) { .minimal-top{padding:8px 16px}.minimal-brand small{display:none}.hub-scroll,.minimal-shell .settings-scroll{padding:16px!important}.skills-controls{flex-direction:column;align-items:stretch}.skills-grid{grid-template-columns:minmax(0,1fr)}#chat-messages{padding:16px!important}.minimal-intro{padding-top:15px}.minimal-intro h2{font-size:24px}.minimal-shell .chat-input-area{margin-bottom:12px}.minimal-shell>.page-bar{padding:5px 16px} }
+
+
+/* Synapse quick-command palette */
+.obsidian-popup .status { transition:color .18s ease; }
+.obsidian-popup .status .dot { transition:background .18s ease, box-shadow .18s ease; }
+.obsidian-popup .status.is-checking { color:#aeb7c5!important; }
+.obsidian-popup .status.is-checking .dot { background:#e7b65a!important; box-shadow:0 0 0 3px #e7b65a20; }
+.obsidian-popup .status.is-connected { color:#67d8a4!important; }
+.obsidian-popup .status.is-connected .dot { background:#67d8a4!important; box-shadow:0 0 0 3px #67d8a420; }
+.obsidian-popup .status.is-warning { color:#e7b65a!important; }
+.obsidian-popup .status.is-warning .dot { background:#e7b65a!important; box-shadow:0 0 0 3px #e7b65a20; }
+.obsidian-popup .status.is-error { color:#f08b91!important; }
+.obsidian-popup .status.is-error .dot { background:#f08b91!important; box-shadow:0 0 0 3px #f08b9120; }
+.syn-command-palette { position:relative; z-index:8; width:100%; margin:0 0 8px; overflow:hidden; border:1px solid var(--border-strong); border-radius:12px; background:var(--surface); box-shadow:0 14px 36px #0005; }
+.syn-command-heading,.syn-command-foot { padding:8px 12px; color:var(--text-tertiary); font:600 9px/1.4 var(--font); letter-spacing:.12em; }
+.syn-command-foot { border-top:1px solid var(--border); font-weight:400; letter-spacing:0; }
+.syn-command-list { display:flex; flex-direction:column; max-height:260px; overflow:auto; padding:4px; }
+.syn-command-option { display:flex; align-items:center; gap:12px; width:100%; padding:9px 10px; text-align:left; color:var(--text); background:transparent; border:0; border-radius:8px; cursor:pointer; font:inherit; }
+.syn-command-option:hover,.syn-command-option.active { background:var(--surface-2); }
+.syn-command-name { flex:0 0 82px; color:var(--primary); font:600 11px/1.4 var(--mono); }
+.syn-command-detail { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.syn-command-detail strong { font-size:11px; font-weight:600; }
+.syn-command-detail small { color:var(--text-tertiary); font-size:10px; }
+.syn-command-empty { padding:14px; color:var(--text-tertiary); font-size:11px; }

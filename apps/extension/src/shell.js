@@ -75,6 +75,111 @@
     intro.hidden = hasMessages; $('suggestions').hidden = hasMessages;
   };
   new MutationObserver(sync).observe($('chat-messages'), { childList: true }); sync();
+
+  // Slash-command palette: quick, discoverable actions inspired by modern AI sidebars.
+  const composer = document.querySelector('.chat-input-area');
+  const input = $('chat-input');
+  if (composer && input && !document.getElementById('synapse-command-palette')) {
+    const commands = [
+      {name:'/summarize', label:'Summarize this page', description:'Key points with source URL', mode:'browser', prompt:'Summarize the current webpage. Extract the key points, important details and conclusions. Include the source URL.'},
+      {name:'/extract', label:'Extract page data', description:'Headings, links, tables and structured data', mode:'browser', prompt:'Extract the visible page headings, links, tables and key structured data. Organize the results clearly and preserve source URLs.'},
+      {name:'/research', label:'Research a topic', description:'Find and compare credible sources', mode:'browser', prompt:'Research this topic across multiple credible websites: '},
+      {name:'/automate', label:'Automate a browser task', description:'Plan, act and verify each step', mode:'browser', prompt:'Complete this browser task using an observe, plan, execute and verify workflow: '},
+      {name:'/translate', label:'Translate this page', description:'Translate visible page content', mode:'browser', prompt:'Translate the current webpage into '},
+      {name:'/compare', label:'Compare information', description:'Compare this page with another source', mode:'browser', prompt:'Compare the information on the current webpage with this other source or topic: '},
+      {name:'/new', label:'New conversation', description:'Start with a clean conversation', action:'new'},
+      {name:'/help', label:'Show available commands', description:'Display command usage', action:'help'}
+    ];
+    const palette = document.createElement('div');
+    palette.id = 'synapse-command-palette';
+    palette.className = 'syn-command-palette';
+    palette.hidden = true;
+    palette.setAttribute('role', 'listbox');
+    palette.setAttribute('aria-label', 'Synapse quick commands');
+    const paletteHead = document.createElement('div');
+    paletteHead.className = 'syn-command-heading';
+    paletteHead.textContent = 'QUICK COMMANDS';
+    const paletteList = document.createElement('div');
+    paletteList.className = 'syn-command-list';
+    const paletteFoot = document.createElement('div');
+    paletteFoot.className = 'syn-command-foot';
+    paletteFoot.textContent = '↑ ↓ navigate · Enter select · Esc close';
+    palette.append(paletteHead, paletteList, paletteFoot);
+    composer.prepend(palette);
+    let visibleCommands = commands;
+    let activeIndex = 0;
+    function renderCommands(query) {
+      visibleCommands = commands.filter(command => (command.name + ' ' + command.label + ' ' + command.description).toLowerCase().includes(query.toLowerCase()));
+      activeIndex = Math.min(activeIndex, Math.max(0, visibleCommands.length - 1));
+      paletteList.replaceChildren();
+      visibleCommands.forEach((command, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'syn-command-option' + (index === activeIndex ? ' active' : '');
+        button.setAttribute('role', 'option');
+        button.setAttribute('aria-selected', String(index === activeIndex));
+        const name = document.createElement('span'); name.className = 'syn-command-name'; name.textContent = command.name;
+        const detail = document.createElement('span'); detail.className = 'syn-command-detail';
+        const title = document.createElement('strong'); title.textContent = command.label;
+        const description = document.createElement('small'); description.textContent = command.description;
+        detail.append(title, description); button.append(name, detail);
+        button.addEventListener('mouseenter', () => { activeIndex = index; updateActive(); });
+        button.addEventListener('click', () => chooseCommand(command));
+        paletteList.append(button);
+      });
+      if (!visibleCommands.length) {
+        const empty = document.createElement('div'); empty.className = 'syn-command-empty'; empty.textContent = 'No matching command'; paletteList.append(empty);
+      }
+    }
+    function updateActive() {
+      [...paletteList.querySelectorAll('.syn-command-option')].forEach((node, index) => {
+        node.classList.toggle('active', index === activeIndex);
+        node.setAttribute('aria-selected', String(index === activeIndex));
+      });
+    }
+    function hidePalette() { palette.hidden = true; }
+    function chooseCommand(command) {
+      hidePalette();
+      if (command.action === 'new') { document.dispatchEvent(new Event('synapse-new-chat')); return; }
+      if (command.action === 'help') {
+        input.value = 'Show me the available Synapse commands, browser capabilities, and the difference between chat-only and browser execution.';
+        input.focus(); return;
+      }
+      const raw = input.value.trim();
+      const args = raw.slice(command.name.length).trim();
+      input.value = command.prompt + (args ? args : '');
+      const mode = $('chat-mode');
+      if (mode) mode.value = command.mode;
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+      input.dispatchEvent(new Event('input', {bubbles:true}));
+    }
+    input.addEventListener('input', () => {
+      const value = input.value.trimStart();
+      if (!value.startsWith('/') || /\s/.test(value.slice(1))) { hidePalette(); return; }
+      renderCommands('/' + value.slice(1));
+      palette.hidden = false;
+    });
+    input.addEventListener('keydown', event => {
+      if (palette.hidden) return;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault(); event.stopImmediatePropagation();
+        if (visibleCommands.length) {
+          activeIndex = (activeIndex + (event.key === 'ArrowDown' ? 1 : -1) + visibleCommands.length) % visibleCommands.length;
+          updateActive();
+        }
+      } else if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault(); event.stopImmediatePropagation();
+        if (visibleCommands[activeIndex]) chooseCommand(visibleCommands[activeIndex]);
+      } else if (event.key === 'Escape') {
+        event.preventDefault(); event.stopImmediatePropagation(); hidePalette();
+      }
+    }, true);
+    document.addEventListener('click', event => {
+      if (!palette.contains(event.target) && event.target !== input) hidePalette();
+    });
+  }
+
   // Skills are an optional Tools section; selecting a workflow brings its studio into view.
   document.addEventListener('synapse-open-studio', () => {
     $('tools-skills').open = true;
