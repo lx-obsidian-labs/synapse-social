@@ -35,7 +35,7 @@ test('real extension library persists switches, filters and prepares browser tas
   await page.goto(`chrome-extension://${extensionId}/sidepanel.html`)
   await expect(page.locator('#onboarding')).toHaveCount(0)
   await openSkills(page)
-  await expect(page.locator('.skill-card')).toHaveCount(18)
+  await expect(page.locator('#skills-grid .skill-card')).toHaveCount(18)
   await page.locator('#skills-search').fill('grill')
   await expect(page.locator('.skill-card')).toHaveCount(1)
   const toggle = page.getByRole('switch', { name: 'Enable Grill Me playbook' })
