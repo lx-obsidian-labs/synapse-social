@@ -107,7 +107,7 @@ test('narrow side panel has no horizontal overflow and supports light mode', asy
   await page.screenshot({ path: 'test-results/obsidian-skills-panel.png', fullPage: true })
   await page.locator('#theme-toggle').click()
   await expect(page.locator('body')).toHaveClass(/light/)
-  expect(await page.locator('.minimal-shell').evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(250, 250, 250)')
+  expect(await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(244, 246, 250)')
   await page.close()
 })
 
