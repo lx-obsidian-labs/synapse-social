@@ -6,7 +6,7 @@
 | Area | Status | Evidence / limitation |
 |---|---|---|
 | Web dashboard | Source and build workflow documented | Production deployment not verified here |
-| Browser extension | Source implementation and package workflow documented | Manifest permissions and browser behavior need current test evidence |
+| Browser extension | Source implementation, page inspection and browser action loop present | Web-chat pairing is not yet end-to-end verified; broad host permissions need review |\n| Chat-first web shell | Minimal Chat / Automations / Settings navigation committed | Chat is now the default entry; social tools remain separate internal views until converted to contextual chat tools |\n| Workflow definitions | Local workflow editor and manual execution flow present | No durable cloud scheduler/worker or verified timed execution; do not advertise scheduled runs as live |\n| Browser automation bridge | Extension has page snapshot and action primitives | Secure short-lived pairing from authenticated web chat is not yet implemented/verified |
 | Browser agent loop | Source reviewed in 13 Dec architecture audit | Permission scope and execution safety remain priority review areas |
 | NVIDIA provider routing | Source and proxy integration documented | Hosted proxy requires authenticated user session |
 | NVIDIA proxy security | Security deployment plan documented | Migration/secrets/deployment must be confirmed in live Supabase |
