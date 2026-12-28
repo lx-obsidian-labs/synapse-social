@@ -39,7 +39,9 @@ export function AIPage() {
     },
   ])
   const [input, setInput] = useState("")
-  const [loading, setLoading] = useState(false)\n  const [activityText, setActivityText] = useState("")\n  const [activityState, setActivityState] = useState<"idle" | "working" | "done" | "error">("idle")
+  const [loading, setLoading] = useState(false)
+  const [activityText, setActivityText] = useState("")
+  const [activityState, setActivityState] = useState<"idle" | "working" | "done" | "error">("idle")
 
   async function handleSend() {
     if (!input.trim() || loading) return
@@ -48,6 +50,8 @@ export function AIPage() {
     setMessages(nextMessages)
     setInput("")
     setLoading(true)
+    setActivityState("working")
+    setActivityText("Sending request to Synapse AI service…")
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -57,10 +61,15 @@ export function AIPage() {
           model: aiModel,
         }),
       })
+      setActivityText("Reading AI response…")
       const data = await res.json()
       const reply = res.ok ? data.content : `Request failed: ${data.error || "The AI service is unavailable"}`
       setMessages((previous) => [...previous, { id: Date.now().toString() + "-assistant", role: "assistant", content: reply }])
+      setActivityState(res.ok ? "done" : "error")
+      setActivityText(res.ok ? "Response received. No browser or external actions were run for this chat request." : "The request failed. No browser or external actions were run.")
     } catch {
+      setActivityState("error")
+      setActivityText("Could not reach the Synapse server. No task was executed.")
       setMessages((previous) => [...previous, {
         id: Date.now().toString() + "-error",
         role: "assistant",
@@ -134,7 +143,13 @@ export function AIPage() {
             </div>
           )}
 
-          <div aria-live="polite" aria-atomic="true" className="border-t border-white/[.05] bg-[#0B0E16] px-4 pt-2 sm:px-7 lg:px-10">\n            {(loading || activityText) && <div className="mx-auto flex w-full max-w-[850px] items-center gap-2 py-1.5 text-[10px] text-slate-500">\n              {activityState === "working" ? <Loader2 size={12} className="animate-spin text-blue-300"/> : activityState === "done" ? <CheckCircle2 size={12} className="text-emerald-300"/> : <AlertCircle size={12} className={activityState === "error" ? "text-rose-300" : "text-slate-500"}/>}\n              <span>{activityText}</span>\n            </div>}\n          </div>\n          <form onSubmit={(event) => { event.preventDefault(); void handleSend() }} className="border-t border-white/[.07] bg-[#0B0E16] px-4 py-4 sm:px-7 lg:px-10">
+          <div aria-live="polite" aria-atomic="true" className="border-t border-white/[.05] bg-[#0B0E16] px-4 pt-2 sm:px-7 lg:px-10">
+            {(loading || activityText) && <div className="mx-auto flex w-full max-w-[850px] items-center gap-2 py-1.5 text-[10px] text-slate-500">
+              {activityState === "working" ? <Loader2 size={12} className="animate-spin text-blue-300"/> : activityState === "done" ? <CheckCircle2 size={12} className="text-emerald-300"/> : <AlertCircle size={12} className={activityState === "error" ? "text-rose-300" : "text-slate-500"}/>}
+              <span>{activityText}</span>
+            </div>}
+          </div>
+          <form onSubmit={(event) => { event.preventDefault(); void handleSend() }} className="border-t border-white/[.07] bg-[#0B0E16] px-4 py-4 sm:px-7 lg:px-10">
             <div className="mx-auto flex w-full max-w-[850px] items-end gap-2 rounded-2xl border border-white/[.10] bg-[#11151F] p-2 shadow-[0_12px_40px_-24px_rgba(0,0,0,.9)] focus-within:border-blue-400/40">
               <button type="button" aria-label="Attachments are not enabled yet" title="Attachments are not enabled yet" className="mb-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-500"><Paperclip size={16}/></button>
               <textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void handleSend() } }} rows={1} placeholder="Ask Synapse to research, plan, create or analyse..." className="max-h-36 min-h-10 flex-1 resize-y bg-transparent px-1 py-2 text-[13px] text-slate-200 outline-none placeholder:text-slate-600"/>
