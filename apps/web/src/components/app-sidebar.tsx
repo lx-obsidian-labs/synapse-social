@@ -1,6 +1,6 @@
 "use client"
 
-import { Home, PenSquare, MessageSquare, BarChart3, Bot, Settings, PanelLeftClose, PanelLeft, ExternalLink, Network, Workflow, Sparkles, Layers3 } from "lucide-react"
+import { Home, PenSquare, MessageSquare, BarChart3, Bot, Settings, PanelLeftClose, PanelLeft, ExternalLink, Network, Workflow, Sparkles, Layers3, X } from "lucide-react"
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem,
   SidebarGroup, SidebarGroupLabel, useSidebar,
@@ -35,7 +35,7 @@ export function AppSidebar() {
       <SidebarHeader className="h-[72px] border-b border-white/[.07] px-4">
         <div className="flex w-full items-center gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#4C83FF] to-[#2054D8] text-white shadow-lg shadow-blue-950/50"><Layers3 size={18}/></div>
-          {open && <div className="min-w-0"><div className="truncate text-sm font-semibold tracking-tight text-white">Synapse Social</div><div className="mt-0.5 text-[9px] font-medium uppercase tracking-[.16em] text-slate-500">by LX Obsidian Labs</div></div>}
+          {open && <div className="min-w-0 flex-1"><div className="truncate text-sm font-semibold tracking-tight text-white">Synapse Social</div><div className="mt-0.5 text-[9px] font-medium uppercase tracking-[.16em] text-slate-500">by LX Obsidian Labs</div></div>}{isMobile && <button onClick={() => setOpen(false)} aria-label="Close navigation" className="ml-auto flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-white/[.06] hover:text-white"><X size={15}/></button>}
         </div>
       </SidebarHeader>
       <SidebarContent className="px-3 py-4">
