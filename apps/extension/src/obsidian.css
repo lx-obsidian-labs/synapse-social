@@ -1,15 +1,15 @@
 /* Conversation first. A restrained Obsidian palette, local assets only. */
 :root, body {
-  --primary:#8cbaff; --primary-dark:#639feb; --primary-light:#8cbaff12;
-  --primary-glow:#8cbaff20; --bg:#15171c; --surface:#1e2128;
-  --surface-2:#272b34; --surface-3:#303641; --border:#343a46;
-  --border-strong:#4b5566; --text:#eeeff3; --text-secondary:#b1b6c2;
-  --text-tertiary:#939baa; --input-bg:#23272f; --header-bg:#15171c;
-  --glass-bg:#1e2128; --glass-border:#343a46; --msg-user-bg:#2c3039;
+  --primary:#2E6BFF; --primary-dark:#1F56E5; --primary-light:rgba(46,107,255,.13);
+  --primary-glow:rgba(46,107,255,.24); --bg:#0B0B0F; --surface:#11131A;
+  --surface-2:#171B25; --surface-3:#202635; --border:rgba(255,255,255,.085);
+  --border-strong:rgba(255,255,255,.15); --text:#F4F6FC; --text-secondary:#A5AEC0;
+  --text-tertiary:#737E92; --input-bg:#10131B; --header-bg:#0B0B0F;
+  --glass-bg:rgba(17,19,26,.94); --glass-border:rgba(255,255,255,.08); --msg-user-bg:#1C2D55;
   --msg-assistant-bg:transparent; color-scheme:dark;
   font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
 }
-body.light { --primary:#225fad; --primary-dark:#174b8f; --primary-light:#225fad10; --bg:#fafafa; --surface:#fff; --surface-2:#f0f1f4; --surface-3:#e3e6ec; --border:#dfe2e8; --border-strong:#b9c1d0; --text:#22252c; --text-secondary:#555e70; --text-tertiary:#697284; --input-bg:#f3f4f6; --header-bg:#fafafa; --glass-bg:#fff; --msg-user-bg:#eef0f4; color-scheme:light; }
+body.light { --primary:#245FE8; --primary-dark:#174BC2; --primary-light:rgba(36,95,232,.09); --primary-glow:rgba(36,95,232,.16); --bg:#F5F7FC; --surface:#FFFFFF; --surface-2:#EDF1F8; --surface-3:#E2E8F3; --border:#E0E6F0; --border-strong:#C7D1E2; --text:#151B2A; --text-secondary:#536078; --text-tertiary:#77839A; --input-bg:#F7F9FD; --header-bg:#FFFFFF; --glass-bg:rgba(255,255,255,.96); --msg-user-bg:#E8EEFC; color-scheme:light; }
 [hidden] { display:none!important; }
 .minimal-shell { height:100dvh; width:100%; display:flex; flex-direction:column; background:var(--bg); color:var(--text); overflow:hidden; }
 .minimal-top { display:flex; align-items:center; justify-content:space-between; min-height:52px; padding:8px 22px; flex-shrink:0; }
@@ -182,3 +182,14 @@ button.tool-btn[data-tool],button.tool-btn[data-browser]{display:inline-flex;ali
 .minimal-top .theme-btn{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--border)!important;border-radius:10px;background:var(--surface)!important;color:var(--text-secondary);font-size:0;transition:all .18s ease}
 .minimal-top .theme-btn svg{width:16px;height:16px;stroke:currentColor}
 .minimal-top .theme-btn:hover{border-color:var(--primary)!important;background:var(--primary-light)!important;color:var(--primary)}
+
+/* LX Obsidian signature: precise blue accents, quieter surfaces, stronger hierarchy. */
+.minimal-brand { color:var(--text); }
+.minimal-brand::first-letter { color:var(--primary); }
+.minimal-shell>.tabs .tab.active { box-shadow:inset 0 -2px 0 var(--primary)!important; }
+.hub-section { transition:border-color .18s ease,background .18s ease; }
+.hub-section[open] { border-color:color-mix(in srgb,var(--primary) 30%,var(--border)); }
+.hub-section>summary::marker { color:var(--primary); }
+.hub-section>summary:focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
+.minimal-shell button:not(.tab):not(.new-chat):focus-visible { outline-color:var(--primary)!important; }
+@media (prefers-reduced-motion:reduce) { .hub-section,.minimal-shell button { transition:none!important; } }
