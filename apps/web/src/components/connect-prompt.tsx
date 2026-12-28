@@ -1,58 +1,23 @@
 "use client"
 
-import { Download, ExternalLink } from "lucide-react"
+import { ArrowRight, Link2, ShieldCheck, Sparkles } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 
 export function ConnectPrompt() {
   return (
-    <div className="flex flex-col items-center justify-center py-16 text-center">
-      <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-primary/10">
-        <Download size={36} className="text-primary" />
-      </div>
-      <h2 className="text-xl font-bold">Connect Your Facebook Page</h2>
-      <p className="mt-2 max-w-md text-sm text-muted-foreground">
-        Install the Synapse Social Chrome extension and navigate to your Facebook Page to see your real data here.
-      </p>
-      <div className="mt-8 grid gap-3 sm:grid-cols-2">
-        <Card className="border-primary/20 bg-primary/5">
-          <CardContent className="p-4 text-left">
-            <div className="mb-1 flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-white text-xs font-bold">
-              1
-            </div>
-            <h3 className="text-sm font-medium">Install Extension</h3>
-            <p className="mt-1 text-xs text-muted-foreground">Add the Chrome extension from the Chrome Web Store.</p>
-          </CardContent>
-        </Card>
-        <Card className="border-primary/20 bg-primary/5">
-          <CardContent className="p-4 text-left">
-            <div className="mb-1 flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-white text-xs font-bold">
-              2
-            </div>
-            <h3 className="text-sm font-medium">Open Facebook</h3>
-            <p className="mt-1 text-xs text-muted-foreground">Go to your Facebook Page and click the Synapse button.</p>
-          </CardContent>
-        </Card>
-      </div>
-      <div className="mt-6 flex gap-3">
-        <Button variant="default" className="gap-2" asChild>
-          <a href="https://chrome.google.com/webstore" target="_blank" rel="noreferrer">
-            <Download size={16} /> Install Extension
-          </a>
-        </Button>
-        <Button variant="outline" className="gap-2" onClick={() => window.open("https://facebook.com", "_blank")}>
-          <ExternalLink size={16} /> Open Facebook
-        </Button>
-      </div>
-      <a
-        href="https://www.lxobsidianportal.co.za"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-8 inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-primary hover:underline"
-      >
-        <ExternalLink size={12} />
-        Visit LX Obsidian Portal
-      </a>
-    </div>
+    <Card className="overflow-hidden border-border/80 shadow-sm">
+      <CardContent className="relative flex flex-col items-center px-6 py-14 text-center sm:px-10">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-primary/[.08] to-transparent"/>
+        <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-primary/20 bg-primary/[.08] text-primary shadow-sm"><Link2 size={27}/></div>
+        <div className="relative mt-5 inline-flex items-center gap-1.5 rounded-full border border-amber-500/20 bg-amber-500/[.06] px-3 py-1 text-[10px] font-semibold uppercase tracking-[.15em] text-amber-600"><span className="h-1.5 w-1.5 rounded-full bg-amber-500"/> Connection required</div>
+        <h2 className="relative mt-4 text-xl font-semibold tracking-tight">Your channels, all in one place.</h2>
+        <p className="relative mt-2 max-w-lg text-sm leading-6 text-muted-foreground">Connect an authorised social account to bring real conversations and performance data into Synapse. No sample activity is presented as live account data.</p>
+        <div className="relative mt-8 grid w-full max-w-2xl gap-3 text-left sm:grid-cols-2">
+          <div className="rounded-xl border bg-background/70 p-4"><div className="flex items-center gap-2 text-sm font-medium"><ShieldCheck size={16} className="text-primary"/> Authorised access</div><p className="mt-2 text-xs leading-5 text-muted-foreground">Account connections will use platform permissions and clearly show what access has been granted.</p></div>
+          <div className="rounded-xl border bg-background/70 p-4"><div className="flex items-center gap-2 text-sm font-medium"><Sparkles size={16} className="text-primary"/> Useful AI assistance</div><p className="mt-2 text-xs leading-5 text-muted-foreground">Once a channel is connected, AI can help prepare replies and interpret available performance data.</p></div>
+        </div>
+        <div className="relative mt-7 inline-flex items-center gap-2 text-xs font-medium text-muted-foreground"><ArrowRight size={14}/> Channel authorisation is not available yet in this build.</div>
+      </CardContent>
+    </Card>
   )
 }
