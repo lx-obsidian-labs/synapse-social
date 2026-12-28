@@ -527,6 +527,8 @@ function compactPageState(s) {
     title: s.title || '',
     loading: !!s.loading,
     streaming: !!s.streaming,
+    ...(s.chatState ? { chatState: { assistantMessageCount: s.chatState.assistantMessageCount || 0, latestAssistantText: String(s.chatState.latestAssistantText || '').slice(-5000), generating: !!s.chatState.generating } } : {}),
+    ...(s.chatGPTState ? { chatGPTState: s.chatGPTState } : {}),
     text: (s.textSummary || '').slice(0, 2800),
     accessibilitySnapshot: (s.accessibilitySnapshot || '').slice(0, 4800),
     mediaPlayback: s.mediaPlayback || null,
@@ -920,7 +922,7 @@ async function buildActionPrompt(pageState, context) {
     ? '\n⚠️ THIS IS THE FIRST MESSAGE in this chat — open by briefly briefing ChatGPT on the task AND how you want it to respond (detailed, step-by-step, ask clarifying questions if anything is ambiguous). This "trains" it to collaborate well.\n'
     : ''
   const chatSiteGuidance = isOnChatSite(pageState.url)
-    ? '\n## Chat-site browser control\nYou are Synapse, controlling this browser through the available browser actions. The AI website is a content assistant, not the browser controller. If its reply says "I cannot browse", "this session is not browsing-capable", or asks the user to type a brief into a composer, DO NOT repeat that request or stop: interpret it as a limitation of the website assistant, then perform the browsing portion YOURSELF using Synapse search, navigate, click, extract, read, and observe actions. Preserve the original mission and use the AI reply only as content/context. If the objective requires another prompt or follow-up, re-observe the page, locate the CURRENT visible composer, send a distinct follow-up prompt, and wait for the reply. Do not navigate away from the open conversation or repeat an already-sent prompt.\n'
+    ? '\n## Chat-site browser control\nYou are Synapse, controlling this browser through the available browser actions. The AI website is a content assistant, not the browser controller. If its reply says "I cannot browse", "this session is not browsing-capable", or asks the user to type a brief into a composer, DO NOT repeat that request or stop: interpret it as a limitation of the website assistant, then perform the browsing portion YOURSELF using Synapse search, navigate, click, extract, read, and observe actions. Preserve the original mission and use the AI reply only as content/context. If the objective requires another prompt or follow-up, re-observe the page, locate the CURRENT visible composer, send a distinct follow-up prompt, and wait for the reply. Do not navigate away from the open conversation or repeat an already-sent prompt.\n' + CHATGPT_GUIDE + '\n'
     : ''
 
   // Load persisted playbooks on every planning turn; switches apply without a reload.
