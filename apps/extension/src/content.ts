@@ -990,7 +990,7 @@ const tools: Record<string, ToolFn> = {
     }
     // ChatGPT-specific capability snapshot. This is observational only: it
     // reports controls currently rendered by the page, never account entitlements.
-    const isChatGPT = /(^|\\.)chatgpt\\.com$|(^|\\.)chat\\.openai\\.com$/i.test(location.hostname)
+    const isChatGPT = /(^|\.)chatgpt\.com$|(^|\.)chat\.openai\.com$/i.test(location.hostname)
     const chatGPTState = isChatGPT ? (() => {
       const visible = (el: Element | null) => !!el && !!(el as HTMLElement).getClientRects().length
       const composer = Array.from(document.querySelectorAll<HTMLElement>(
@@ -1007,7 +1007,7 @@ const tools: Record<string, ToolFn> = {
         modelPickerVisible: visible(document.querySelector('[data-testid*="model" i],button[aria-label*="model" i]')),
         toolsMenuVisible: visible(document.querySelector('[data-testid*="tool" i],button[aria-label*="tool" i],button[aria-label*="attach" i]')),
         continueGeneratingVisible: visibleButtons.some(label => /continue generating/i.test(label)),
-        connectedAppMentions: Array.from(new Set((pageText.match(/\\b(GitHub|Google Drive|Gmail|Google Calendar|Outlook|Slack|Notion)\\b/gi) || []).map(x => x.toLowerCase()))).slice(0, 12),
+        connectedAppMentions: Array.from(new Set((pageText.match(/\b(GitHub|Google Drive|Gmail|Google Calendar|Outlook|Slack|Notion)\b/gi) || []).map(x => x.toLowerCase()))).slice(0, 12),
         visibleControls: visibleButtons.filter(label => /send|stop|continue|model|tool|attach|search|deep research|canvas|connect|authorize|sign in/i.test(label)).slice(0, 30),
       }
     })() : null
