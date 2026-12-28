@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Sparkles, Copy, Save, Clock3, Hash, RefreshCw, CheckCircle2, AlertCircle, Send, Instagram, Linkedin, Facebook, Video, Sparkles, ArrowUpRight, Eye } from "lucide-react"
+import { Sparkles, Copy, Save, Clock3, Hash, RefreshCw, CheckCircle2, AlertCircle, Send, Instagram, Linkedin, Facebook, Video, ArrowUpRight, Eye } from "lucide-react"
 import { templates, useAppStore } from "@/store"
 
 const platforms = [
