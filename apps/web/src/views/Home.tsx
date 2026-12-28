@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { ArrowUpRight, BarChart3, CalendarDays, CheckCircle2, CircleDashed, Clock3, FileText, MessageSquare, PenSquare, Plus, Sparkles, Target, Users, Sparkles } from "lucide-react"
+import { ArrowUpRight, BarChart3, CalendarDays, CheckCircle2, CircleDashed, Clock3, FileText, MessageSquare, PenSquare, Plus, Sparkles, Target, Users } from "lucide-react"
 import { useAppStore } from "@/store"
 
 type LocalDraft = { id: string; content: string; platform?: string; savedAt?: string; status?: string }
