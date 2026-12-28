@@ -3753,13 +3753,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 })
 
-// Request initial page data with retry
-function requestPageData(retries = 3) {
+// Request page data with stale-response protection and active-tab refresh.
+let pageDataRequestSequence = 0
+let pageDataRefreshTimer = null
+
+function requestPageData(retries = 3, sequence = ++pageDataRequestSequence) {
   try {
     chrome.runtime.sendMessage({ type: 'EXTRACT_PAGE_DATA' }, (response) => {
+      if (sequence !== pageDataRequestSequence) return
       if (chrome.runtime.lastError) {
         if (retries > 0) {
-          setTimeout(() => requestPageData(retries - 1), 1000)
+          setTimeout(() => requestPageData(retries - 1, sequence), 1000)
         } else {
           showNotOnPage()
         }
@@ -3768,19 +3772,43 @@ function requestPageData(retries = 3) {
       if (response?.success && response.data) {
         updatePageData(response.data)
       } else if (retries > 0) {
-        setTimeout(() => requestPageData(retries - 1), 1000)
+        setTimeout(() => requestPageData(retries - 1, sequence), 1000)
       } else {
         showNotOnPage()
       }
     })
   } catch {
+    if (sequence !== pageDataRequestSequence) return
     if (retries > 0) {
-      setTimeout(() => requestPageData(retries - 1), 1000)
+      setTimeout(() => requestPageData(retries - 1, sequence), 1000)
     } else {
       showNotOnPage()
     }
   }
 }
+
+function scheduleActivePageRefresh() {
+  clearTimeout(pageDataRefreshTimer)
+  const sequence = ++pageDataRequestSequence
+  onPage = false
+  pageTypeLabel.textContent = 'Connecting…'
+  pageTypePill.textContent = '…'
+  pageDataName.textContent = 'Checking active tab'
+  document.querySelectorAll('.tool-btn:not([data-browser]), #tool-click-el, #tool-scroll-el, #tool-fill-btn, #tool-automation-run, #tool-automation-run2, #tool-sequence-run, #tool-dl-url').forEach(btn => {
+    btn.disabled = true
+    btn.style.opacity = '0.5'
+    btn.style.cursor = 'not-allowed'
+  })
+  pageDataRefreshTimer = setTimeout(() => requestPageData(3, sequence), 220)
+}
+
+chrome.tabs.onActivated.addListener(() => scheduleActivePageRefresh())
+chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
+  if (!changeInfo.status && !changeInfo.url) return
+  chrome.tabs.query({ active: true, currentWindow: true }, tabs => {
+    if (tabs[0]?.id === tabId) scheduleActivePageRefresh()
+  })
+})
 
 // --- Utility ---
 

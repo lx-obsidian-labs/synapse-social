@@ -533,6 +533,11 @@ function forwardToContentScript(type: string, sendResponse: (response: any) => v
       sendResponse({ success: false, error: 'No active tab found' })
       return
     }
+    const activeUrl = String(tabs[0].url || '')
+    if (!/^https?:\\/\\//i.test(activeUrl)) {
+      sendResponse({ success: false, error: 'This browser page does not allow extension access. Open a normal HTTP or HTTPS webpage and try again.' })
+      return
+    }
     chrome.tabs.sendMessage(tabs[0].id, { type, payload }, async (response) => {
       if (chrome.runtime.lastError) {
         if (retryCount === 0) {
@@ -543,7 +548,8 @@ function forwardToContentScript(type: string, sendResponse: (response: any) => v
               files: ['content.js'],
             })
           } catch (err) {
-            sendResponse({ success: false, error: 'Synapse not active on this page. Try refreshing.' })
+            const reason = err instanceof Error ? err.message : String(err)
+            sendResponse({ success: false, error: `Could not connect to this webpage (${reason}). Check Synapse's site access permission, then refresh the page.` })
             return
           }
         }
