@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowRight, BarChart3, CalendarDays, CheckCircle2, CircleDot, MessageSquare, PenSquare, Sparkles, Target, Users, Sparkles } from "lucide-react"
+import { ArrowRight, BarChart3, CalendarDays, CheckCircle2, CircleDot, MessageSquare, PenSquare, Sparkles, Target, Users } from "lucide-react"
 import { useAppStore } from "@/store"
 
 const panel = "rounded-2xl border border-white/[0.08] bg-[#101827] shadow-[0_16px_50px_-30px_rgba(0,0,0,.85)]"
