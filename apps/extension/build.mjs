@@ -108,7 +108,7 @@ async function copyAssets() {
   }
 
   // Validate the raw (non-esbuild) JS files so syntax errors fail the build
-  const rawJs = ['sidepanel.js', 'popup.js', 'shell.js', 'browser-flow.js', 'skills.js', 'skills-ui.js', 'orchestration.js', 'retrieval.js', 'updates-ui.js'].map(file => resolve(distDir, file))
+  const rawJs = ['sidepanel.js', 'popup.js', 'shell.js', 'browser-flow.js', 'skills.js', 'skills-ui.js', 'automations-ui.js', 'orchestration.js', 'retrieval.js', 'updates-ui.js'].map(file => resolve(distDir, file))
   for (const jsPath of rawJs) {
     if (existsSync(jsPath)) checkJsSyntax(jsPath)
   }
