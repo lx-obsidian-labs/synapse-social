@@ -28,6 +28,7 @@ test('plain-language automations can be saved, edited, persisted and started thr
   await page.setViewportSize({width:1100,height:900})
   await page.goto(`chrome-extension://${extensionId}/sidepanel.html`)
   await page.locator('.tab[data-tab="tools"]').click()
+  await page.locator('#tools-automations > summary').click()
   await expect(page.locator('#synapse-automations')).toBeVisible()
 
   await page.locator('#synapse-automation-templates .skill-card').filter({hasText:'Download a report'}).getByRole('button',{name:'Use template'}).click()
@@ -59,6 +60,7 @@ test('automation editor validates required fields and supports edit and delete',
   const page = await context.newPage()
   await page.goto(`chrome-extension://${extensionId}/sidepanel.html`)
   await page.locator('.tab[data-tab="tools"]').click()
+  await page.locator('#tools-automations > summary').click()
   await page.locator('#synapse-automation-save').click()
   await expect(page.locator('#synapse-automation-status')).toContainText('Add a name')
   await page.locator('#synapse-automation-name').fill('Research weekly')
