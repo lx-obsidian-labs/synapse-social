@@ -4106,26 +4106,32 @@ function updateThemeToggleIcon(isLight) {
   toggle.setAttribute('aria-label', toggle.title)
 }
 
-function applyThemeSurface(isLight) {
-  // Keep the document canvas synchronized even when legacy !important
-  // background declarations are present in the embedded side-panel stylesheet.
-  document.body.style.setProperty('background-color', isLight ? '#F4F6FA' : '#090B10', 'important')
-  document.body.style.setProperty('color', isLight ? '#172033' : '#F4F7FC', 'important')
+function setTheme(isLight, persist = true) {
+  const background = isLight ? '#F4F6FA' : '#090B10'
+  const foreground = isLight ? '#172033' : '#F4F7FC'
+
+  // Keep theme state, CSS tokens and the actual document canvas in sync.
+  // The legacy side-panel stylesheet contains its own !important background
+  // shorthand, so set the token and shorthand explicitly on the document.
+  document.body.classList.toggle('light', isLight)
+  document.documentElement.classList.toggle('light', isLight)
+  document.body.style.setProperty('--bg', background, 'important')
+  document.body.style.setProperty('--text', foreground, 'important')
+  document.body.style.setProperty('background', background, 'important')
+  document.body.style.setProperty('color', foreground, 'important')
+  document.documentElement.style.setProperty('background', background, 'important')
+  document.documentElement.style.colorScheme = isLight ? 'light' : 'dark'
+
+  updateThemeToggleIcon(isLight)
+  if (persist) localStorage.setItem('synapse-theme', isLight ? 'light' : 'dark')
 }
 
 function initTheme() {
-  const saved = localStorage.getItem('synapse-theme')
-  const isLight = saved === 'light'
-  document.body.classList.toggle('light', isLight)
-  applyThemeSurface(isLight)
-  updateThemeToggleIcon(isLight)
+  setTheme(localStorage.getItem('synapse-theme') === 'light', false)
 }
 
 $('theme-toggle').addEventListener('click', () => {
-  const isLight = document.body.classList.toggle('light')
-  applyThemeSurface(isLight)
-  updateThemeToggleIcon(isLight)
-  localStorage.setItem('synapse-theme', isLight ? 'light' : 'dark')
+  setTheme(!document.body.classList.contains('light'))
 })
 
 initTheme()
