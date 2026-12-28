@@ -196,3 +196,50 @@ button.tool-btn[data-tool],button.tool-btn[data-browser]{display:inline-flex;ali
 
 /* Explicit theme surface fallback: override the earlier !important background shorthand in the base stylesheet. */
 body.light { background:#F4F6FA!important; background-image:none!important; color:#172033!important; }
+
+
+/* Compact icon navigation: three equal columns, no text labels in the chat rail. */
+.minimal-shell > .tabs.syn-nav {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 14px !important;
+  border-bottom: 1px solid var(--border);
+}
+.minimal-shell > .tabs.syn-nav > .tab {
+  display: grid !important;
+  place-items: center;
+  min-width: 0 !important;
+  min-height: 38px;
+  width: 100%;
+  padding: 8px !important;
+  margin: 0;
+  border: 1px solid var(--border) !important;
+  border-radius: 11px !important;
+  background: var(--surface) !important;
+  color: var(--text-secondary) !important;
+  box-shadow: none !important;
+}
+.minimal-shell > .tabs.syn-nav > .tab .syn-icon {
+  width: 19px;
+  height: 19px;
+  margin: 0;
+}
+.minimal-shell > .tabs.syn-nav > .tab .syn-tab-label { display: none !important; }
+.minimal-shell > .tabs.syn-nav > .tab:hover {
+  color: var(--text) !important;
+  border-color: var(--border-strong) !important;
+  background: var(--surface-2) !important;
+}
+.minimal-shell > .tabs.syn-nav > .tab.active {
+  color: var(--primary) !important;
+  border-color: rgba(46,107,255,.42) !important;
+  background: var(--primary-light) !important;
+  box-shadow: inset 0 0 0 1px rgba(46,107,255,.08) !important;
+}
+.minimal-shell > .tabs.syn-nav > .tab:focus-visible {
+  outline: 2px solid var(--primary) !important;
+  outline-offset: 2px;
+}
