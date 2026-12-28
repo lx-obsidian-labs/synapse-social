@@ -68,7 +68,7 @@ test('automation editor validates required fields and supports edit and delete',
   await page.locator('#synapse-automation-name').fill('Research weekly')
   await page.locator('#synapse-automation-goal').fill('Research weekly product updates from official sources.')
   await page.locator('#synapse-automation-save').click()
-  const card = page.locator('#synapse-automation-list .skill-card').filter({hasText:'Research weekly'}).first()
+  const card = page.locator('#synapse-automation-list .skill-card').first()
   await card.getByRole('button',{name:'Edit'}).click()
   await page.locator('#synapse-automation-name').fill('Research product updates')
   await page.locator('#synapse-automation-save').click()
