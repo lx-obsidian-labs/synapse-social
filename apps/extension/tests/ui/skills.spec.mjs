@@ -351,3 +351,28 @@ test('ChatGPT handoff preserves Synapse browser control and prevents duplicate f
   expect(result.guidance).toContain('DO NOT repeat that request')
   await page.close()
 })
+
+
+test('compact icon navigation renders as a three-column accessible grid', async () => {
+  const page = await context.newPage()
+  await page.setViewportSize({ width: 360, height: 760 })
+  await page.goto(`chrome-extension://${extensionId}/sidepanel.html`)
+  const nav = page.locator('.minimal-shell > .tabs.syn-nav')
+  await expect(nav).toBeVisible()
+  await expect(nav.locator('.tab')).toHaveCount(3)
+  const layout = await nav.evaluate(el => {
+    const style = getComputedStyle(el)
+    return { display: style.display, columns: style.gridTemplateColumns.split(' ').length }
+  })
+  expect(layout).toEqual({ display: 'grid', columns: 3 })
+  for (const [tab, label] of [['chat','Chat'],['tools','Tools'],['settings','Settings']]) {
+    const button = nav.locator(`.tab[data-tab="${tab}"]`)
+    await expect(button).toHaveAttribute('aria-label', label)
+    await expect(button).toHaveAttribute('title', label)
+    await expect(button.locator('.syn-icon')).toHaveCount(1)
+    await expect(button.locator('.syn-tab-label')).toBeHidden()
+  }
+  await nav.locator('.tab[data-tab="tools"]').click()
+  await expect(nav.locator('.tab[data-tab="tools"]')).toHaveAttribute('aria-selected', 'true')
+  await page.close()
+})
