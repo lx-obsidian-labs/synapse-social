@@ -1,14 +1,14 @@
 import { test, expect, chromium } from '@playwright/test'
 import { resolve } from 'node:path'
 
-let context, extensionId
+let context, extensionId, worker
 test.beforeAll(async () => {
   const dist = resolve('dist')
   context = await chromium.launchPersistentContext('', {
     channel: 'chromium', headless: true,
     args: [`--disable-extensions-except=${dist}`, `--load-extension=${dist}`],
   })
-  const worker = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker')
+  worker = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker')
   extensionId = new URL(worker.url()).hostname
   await worker.evaluate(async () => {
     const version = chrome.runtime.getManifest().version
@@ -19,6 +19,7 @@ test.beforeAll(async () => {
     localStorage.setItem('synapse-onboarded', 'true')
   })
 })
+test.beforeEach(async () => { await worker.evaluate(() => chrome.storage.local.remove('synapse_automations_v1')) })
 test.afterAll(async () => { await context?.close() })
 
 test('plain-language automations can be saved, edited, persisted and started through the browser agent', async () => {
@@ -67,7 +68,7 @@ test('automation editor validates required fields and supports edit and delete',
   await page.locator('#synapse-automation-name').fill('Research weekly')
   await page.locator('#synapse-automation-goal').fill('Research weekly product updates from official sources.')
   await page.locator('#synapse-automation-save').click()
-  const card = page.locator('#synapse-automation-list .skill-card').filter({hasText:'Research weekly'})
+  const card = page.locator('#synapse-automation-list .skill-card').filter({hasText:'Research weekly'}).first()
   await card.getByRole('button',{name:'Edit'}).click()
   await page.locator('#synapse-automation-name').fill('Research product updates')
   await page.locator('#synapse-automation-save').click()
