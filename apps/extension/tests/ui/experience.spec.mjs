@@ -55,3 +55,20 @@ test('popup reports a restricted browser page instead of claiming it is active',
   await expect(page.locator('#page-status')).toHaveText('Browser-restricted page')
   await page.close()
 })
+
+test('selection context menu payload is inserted into chat for review before sending', async () => {
+  const page = await context.newPage()
+  await page.goto(`chrome-extension://${extensionId}/sidepanel.html`)
+  await page.evaluate(async () => {
+    await chrome.storage.local.set({synapse_pending_selection:{
+      text:'A browser extension can add functionality to the browser.',
+      action:'explain',
+      url:'https://example.com/article',
+      createdAt:Date.now()
+    }})
+  })
+  await expect(page.locator('#chat-input')).toHaveValue(/Explain this selected text[\\s\\S]*A browser extension can add functionality[\\s\\S]*https:\\/\\/example\\.com\\/article/)
+  await expect(page.locator('#chat-mode')).toHaveValue('reply')
+  await expect(page.locator('#chat-send')).toBeVisible()
+  await page.close()
+})

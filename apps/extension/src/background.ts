@@ -1033,6 +1033,53 @@ chrome.runtime.onMessage.addListener(
 
 // --- Extension Lifecycle ---
 
+function installSelectionMenus() {
+  chrome.contextMenus.removeAll(() => {
+    chrome.contextMenus.create({
+      id: 'synapse-selection-root',
+      title: 'Synapse AI',
+      contexts: ['selection']
+    })
+    chrome.contextMenus.create({
+      id: 'synapse-ask-selection',
+      parentId: 'synapse-selection-root',
+      title: 'Ask Synapse about this',
+      contexts: ['selection']
+    })
+    chrome.contextMenus.create({
+      id: 'synapse-explain-selection',
+      parentId: 'synapse-selection-root',
+      title: 'Explain selection',
+      contexts: ['selection']
+    })
+    chrome.contextMenus.create({
+      id: 'synapse-summarize-selection',
+      parentId: 'synapse-selection-root',
+      title: 'Summarize selection',
+      contexts: ['selection']
+    })
+  })
+}
+
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  const selection = String(info.selectionText || '').trim().slice(0, 12000)
+  const tabId = tab?.id
+  if (!selection || !tabId) return
+  const menuId = String(info.menuItemId || '')
+  const action = menuId === 'synapse-explain-selection' ? 'explain' :
+    menuId === 'synapse-summarize-selection' ? 'summarize' : 'ask'
+  chrome.storage.local.set({
+    synapse_pending_selection: {
+      text: selection,
+      action,
+      url: String(tab.url || ''),
+      createdAt: Date.now()
+    }
+  }).then(() => chrome.sidePanel.open({ tabId })).catch(error => {
+    console.error('Could not open Synapse for selected text:', error)
+  })
+})
+
 chrome.runtime.onInstalled.addListener(() => {
   console.log('Synapse AI extension installed')
   try {
@@ -1040,6 +1087,7 @@ chrome.runtime.onInstalled.addListener(() => {
   } catch (e) {
     console.error('Failed to set panel behavior:', e)
   }
+  installSelectionMenus()
 })
 
 chrome.runtime.onSuspend.addListener(() => {

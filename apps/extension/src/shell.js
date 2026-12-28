@@ -76,6 +76,32 @@
   };
   new MutationObserver(sync).observe($('chat-messages'), { childList: true }); sync();
 
+
+  // Bring intentionally selected page text into chat from the browser context menu.
+  if (input && chrome.storage?.local) {
+    let selectionConsumed = false;
+    const consumeSelection = async pending => {
+      if (selectionConsumed || !pending?.text || Date.now() - Number(pending.createdAt || 0) > 300000) return;
+      selectionConsumed = true;
+      const prompts = {
+        explain: 'Explain this selected text in clear, simple language. Define unfamiliar terms and give an example if useful.',
+        summarize: 'Summarize this selected text into its key points without losing important qualifications.',
+        ask: 'I selected the following text from a webpage. Use it as context for my question:'
+      };
+      const source = pending.url ? '\\n\\nSource: ' + pending.url : '';
+      input.value = (prompts[pending.action] || prompts.ask) + '\\n\\n' + pending.text + source;
+      const mode = $('chat-mode');
+      if (mode) mode.value = 'reply';
+      input.focus();
+      input.dispatchEvent(new Event('input', {bubbles:true}));
+      await chrome.storage.local.remove('synapse_pending_selection');
+    };
+    chrome.storage.local.get('synapse_pending_selection').then(result => consumeSelection(result.synapse_pending_selection)).catch(() => {});
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === 'local' && changes.synapse_pending_selection?.newValue) consumeSelection(changes.synapse_pending_selection.newValue);
+    });
+  }
+
   // Slash-command palette: quick, discoverable actions inspired by modern AI sidebars.
   const composer = document.querySelector('.chat-input-area');
   const input = $('chat-input');
