@@ -201,14 +201,11 @@ async function nvidiaChat(
   if (!isModelAvailable(model.name)) {
     return { success: false, error: `${model.name}: skipped (rate-limited)` }
   }
-  // Non-streaming requests hold the connection until the FULL completion is
-  // ready — large MoE models (especially with vision input) can take minutes,
-  // so default those to a long timeout instead of the short streaming one.
+  // Keep a generous end-to-end budget for streamed completions: a provider may
+  // begin streaming quickly but take longer than 30s to finish reasoning/output.
+  // Ordinary browser actions do not use this path and remain immediate.
   const useStream = opts.stream ?? model.stream ?? true
-  // Non-streaming requests hold the connection until the FULL completion is
-  // ready — large MoE models (especially with vision input) can take minutes,
-  // so default those to a long timeout instead of the short streaming one.
-  const timeoutMs = opts.timeoutMs ?? (useStream ? 30_000 : 180_000)
+  const timeoutMs = opts.timeoutMs ?? 180_000
   const maxTokens = opts.maxTokens ?? model.maxTokens
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
