@@ -17,12 +17,12 @@
 
     const pageActions = {
       page: [
-        { label: '🔍 Extract Page Data', action: 'extract' },
-        { label: '✍️ Generate Content', action: 'generate' },
-        { label: '🛠️ Open Tools', action: 'tools' },
+        { label: 'Extract Page Data', icon: 'file', action: 'extract' },
+        { label: 'Generate Content', icon: 'sparkles', action: 'generate' },
+        { label: 'Open Tools', icon: 'wrench', action: 'tools' },
       ],
       unknown: [
-        { label: '🛠️ Use Synapse', action: 'open' },
+        { label: 'Use Synapse', icon: 'message', action: 'open' },
       ],
     }
 
