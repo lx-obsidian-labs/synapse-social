@@ -49,7 +49,7 @@ Before accepting recurring payments, complete and verify:
 
 - [Documentation index](docs/DOCS_INDEX.md)
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)
-- [Studio product specification](docs/SYNAPSE_STUDIO_PRODUCT_SPEC.md)
+- [Studio product specification](docs/SYNAPSE_STUDIO_PRODUCT_SPEC.md)\n- [Automation platform blueprint](docs/SYNAPSE_AUTOMATION_PLATFORM.md)
 - [Architecture and integration audit](docs/architecture-and-integration-audit.md)
 - [NVIDIA proxy security deployment](docs/nvidia-proxy-security-deployment.md)
 - [Test and release checklist](docs/synapse-test-release-checklist.md)
