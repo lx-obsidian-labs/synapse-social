@@ -107,7 +107,20 @@ test('narrow side panel has no horizontal overflow and supports light mode', asy
   await page.screenshot({ path: 'test-results/obsidian-skills-panel.png', fullPage: true })
   await page.locator('#theme-toggle').click()
   await expect(page.locator('body')).toHaveClass(/light/)
-  expect(await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(244, 246, 250)')
+  await expect.poll(() => page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(244, 246, 250)')
+  expect(await page.locator('body').evaluate(el => el.style.getPropertyValue('--bg'))).toBe('#F4F6FA')
+  expect(await page.evaluate(() => localStorage.getItem('synapse-theme'))).toBe('light')
+
+  // The second toggle must restore the dark canvas and persist that choice.
+  await page.locator('#theme-toggle').click()
+  await expect(page.locator('body')).not.toHaveClass(/light/)
+  await expect.poll(() => page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(9, 11, 16)')
+  expect(await page.evaluate(() => localStorage.getItem('synapse-theme'))).toBe('dark')
+
+  // Reload must initialize from the persisted theme rather than stale DOM state.
+  await page.reload()
+  await expect(page.locator('body')).not.toHaveClass(/light/)
+  await expect.poll(() => page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(9, 11, 16)')
   await page.close()
 })
 
