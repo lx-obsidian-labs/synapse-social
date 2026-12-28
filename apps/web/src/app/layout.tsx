@@ -6,8 +6,8 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Synapse AI | LX Obsidian Labs',
-  description: 'AI agent orchestration and network intelligence by LX Obsidian Labs',
+  title: 'Synapse Social | LX Obsidian Labs',
+  description: 'Plan social content, create platform-aware drafts and manage audience workflows with Synapse Social.',
 };
 
 export default function RootLayout({
