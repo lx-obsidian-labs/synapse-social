@@ -63,7 +63,7 @@ export function HomePage() {
             </div>
           </div>
           <div className="relative z-10 mt-7 grid grid-cols-2 gap-2 border-t border-white/[.08] pt-4 sm:absolute sm:bottom-7 sm:right-8 sm:mt-0 sm:w-[250px] sm:grid-cols-1 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-            <div><div className="text-[9px] uppercase tracking-[.16em] text-slate-500">Brand foundation</div><div className="mt-1 flex items-center gap-2 text-xs font-medium text-slate-200">{hasBrand ? <CheckCircle2 size={13} className="text-emerald-300" /> : <CircleDashed size={13} className="text-amber-300" />}{hasBrand ? brand.name : "Set up your brand profile"}</div></div>
+            <div><div className="text-[9px] uppercase tracking-[.16em] text-slate-500">Brand foundation</div><div className="mt-1 flex items-center gap-2 text-xs font-medium text-slate-200">{hasBrand ? (<CheckCircle2 size={13} className="text-emerald-300" />) : (<CircleDashed size={13} className="text-amber-300" />)}{hasBrand ? brand.name : "Set up your brand profile"}</div></div>
             <div><div className="text-[9px] uppercase tracking-[.16em] text-slate-500">Saved drafts</div><div className="mt-1 flex items-center gap-2 text-xs font-medium text-slate-200"><FileText size={13} className="text-blue-300"/>{drafts.length} on this device</div></div>
           </div>
         </section>
