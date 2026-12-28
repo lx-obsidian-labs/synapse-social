@@ -1,6 +1,6 @@
 /* Plain-language automation library for the Synapse extension side panel. */
 (() => {
-  const root = document.querySelector('#tab-tools .tools-scroll');
+  const root = document.getElementById('synapse-automations-host');
   if (!root || document.getElementById('synapse-automations')) return;
 
   const STORE = 'synapse_automations_v1';
@@ -40,7 +40,7 @@
       <div id="synapse-automation-list" class="skills-grid"></div>
     </div>
   `;
-  root.insertBefore(panel, root.children[1] || null);
+  root.append(panel);
 
   const $ = id => document.getElementById(id);
   const nameInput = $('synapse-automation-name');
