@@ -41,6 +41,7 @@ test('plain-language automations can be saved, edited, persisted and started thr
 
   await page.reload()
   await page.locator('.tab[data-tab="tools"]').click()
+  await page.locator('#tools-automations > summary').click()
   await expect(page.locator('#synapse-automation-list .skill-card')).toHaveCount(1)
   await page.evaluate(() => {
     window.__automationCalls = []
