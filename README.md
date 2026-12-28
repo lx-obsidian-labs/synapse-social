@@ -1,22 +1,60 @@
 # Synapse Social
 
-**Social media automation and management tooling | LX Obsidian Labs**
+**A social media planning, content creation and audience workflow workspace by LX Obsidian Labs.**
 
 **Stage:** Active development / integration hardening.  
-**Verification:** Source and architecture/security documentation reviewed; production integrations and security controls still require independent verification.
+**Release posture:** Not yet represented as a production-ready subscription service. Live platform connections, publishing, billing and security controls require verification.
 
-## Documentation\n\n- [Documentation index](docs/DOCS_INDEX.md)\n- [Implementation status](docs/IMPLEMENTATION_STATUS.md)\n- [Studio product specification](docs/SYNAPSE_STUDIO_PRODUCT_SPEC.md)\n- [Architecture and integration audit](docs/architecture-and-integration-audit.md)\n- [NVIDIA proxy security deployment](docs/nvidia-proxy-security-deployment.md)\n- [Test and release checklist](docs/synapse-test-release-checklist.md)\n\n## Purpose and scope
+## Product direction
 
-Synapse Social explores a web application and browser-extension workflow for social media management, AI assistance and automation. The repository's existing product roadmap mentions Facebook Page management, analytics and content generation. **Roadmap features are not automatically implemented features.**
+Synapse Social is being focused on the practical work of running social channels:
 
-## Repository structure
+- **Brand workspace** — define the brand, niche, audience and voice.
+- **Content studio** — create and refine captions, campaign concepts and platform-aware content with AI assistance.
+- **Planning** — organise repeatable content and campaign workflows.
+- **Audience inbox** — prepare and manage audience conversations when supported account integrations are connected.
+- **Insights** — understand performance using verified platform data.
+- **Channel connections** — manage authorised platform connections and permissions.
 
-The checked-in root manifest declares a pnpm workspace with `apps/`, `docs/`, `scripts/` and `supabase/` directories. Inspect each workspace package for actual runtime requirements and extension capabilities.
+The dashboard must distinguish local/demo content from live account data. A generated draft is not a published post; a planned workflow is not a scheduled post; and sample analytics are not customer metrics.
+
+## Current implementation boundaries
+
+The repository contains a Next.js web workspace, a Manifest V3 browser extension, an MCP companion and NVIDIA model-routing code. The current web navigation includes content creation, inbox, analytics, AI, settings, network, workflows and agents.
+
+The following are **not considered production-verified** based on the current implementation review:
+
+- Live social account OAuth and permission scopes.
+- Reliable publishing and scheduled publishing across supported platforms.
+- Live inbox ingestion and reply delivery.
+- Analytics ingestion and attribution.
+- Subscription checkout, entitlement enforcement, metering and billing webhooks.
+- Production security configuration, tenant isolation and end-to-end release acceptance.
+
+Do not market these as working features until they pass documented tests against approved test accounts and live deployments.
+
+## Subscription readiness gates
+
+Before accepting recurring payments, complete and verify:
+
+1. User authentication, account recovery and tenant isolation.
+2. Secure platform OAuth, token encryption, revocation and least-privilege scopes.
+3. Server-side AI identity, model allowlisting, request limits, per-user quotas and usage accounting.
+4. Subscription checkout, signed webhook handling, entitlement checks and cancellation/dunning behavior.
+5. Usage visibility, plan limits and predictable AI cost controls.
+6. Privacy notice, data retention/deletion process, support route and terms.
+7. Automated checks plus manual production acceptance with commit, environment and test evidence.
+
+## Repository documentation
+
+- [Documentation index](docs/DOCS_INDEX.md)
+- [Implementation status](docs/IMPLEMENTATION_STATUS.md)
+- [Studio product specification](docs/SYNAPSE_STUDIO_PRODUCT_SPEC.md)
+- [Architecture and integration audit](docs/architecture-and-integration-audit.md)
+- [NVIDIA proxy security deployment](docs/nvidia-proxy-security-deployment.md)
+- [Test and release checklist](docs/synapse-test-release-checklist.md)
 
 ## Local development
-
-For the 1.4 chat-first extension test build, see the [orchestration and UI review](docs/orchestration-and-ui-review.md), [Skills Library guide](docs/skills-library.md)
-and [extension installation instructions](apps/extension/INSTALL.md).
 
 Install a compatible Node.js runtime and pnpm, then run:
 
@@ -35,26 +73,17 @@ pnpm test
 pnpm test:extension
 ```
 
-These commands are defined in the root manifest; **passing results have not been established in this review**.
+These commands are defined in the root manifest. A command being present does not mean it has passed; record results against the exact commit and environment.
 
-## Optional web extraction engine\n\nSynapse can connect to the upstream [Scrapling](https://github.com/D4Vinci/Scrapling) MCP server through the local companion for HTTP fetching, JavaScript-rendered browsing and structured extraction. See [Scrapling integration and security guide](docs/scrapling-integration.md). This is an optional local integration foundation; it is not yet a hosted, always-on scraping service.\n\n## Architecture and security review
+## Security and platform integrity
 
-- **Web:** Check authentication, data access, authorization and error states.
-- **Browser extension:** Inspect Manifest V3 permissions, content scripts, message validation and host access before distribution.
-- **AI integration:** Verify provider configuration, request limits, user consent and treatment of generated content.
-- **Social platform access:** Confirm compliance with applicable platform policies and authorization boundaries. Never imply official platform endorsement.
-- **Supabase:** Review schema migrations, row-level security and credential separation.
-- **Privacy:** Document data collected from accounts/pages, retention and deletion behavior.
-- **Testing:** Capture reproducible build, lint, typecheck and test results per package.
-
-## Delivery milestones
-
-1. Produce a source-backed feature matrix (implemented / experimental / planned).
-2. Test the extension against supported browser versions using a dedicated test account.
-3. Verify API permissions and social platform compliance.
-4. Document screenshots, installation, release packaging and rollback.
-5. Publish a case study only for demonstrated behavior and independently attributable work.
+- Use only official platform APIs and authorised account connections.
+- Respect platform terms, rate limits, user consent and permission scopes.
+- Treat page content, messages and generated output as untrusted data.
+- Keep provider and platform credentials server-side or in an appropriately protected credential store.
+- Require user approval for publishing, sending messages and other consequential actions.
+- Do not claim official platform endorsement.
 
 ## Maintainer
 
-**LX Obsidian Labs** · [Engineering portfolio](https://github.com/lx-obsidian-labs/lx-obsidian-labs) · [Contact](mailto:vilanenathan@gmail.com)
+**LX Obsidian Labs** · [GitHub](https://github.com/lx-obsidian-labs) · [Website](https://www.lxobsidianportal.co.za) · [Contact](mailto:nathan@lxobsidianportal.co.za)
