@@ -1,128 +1,31 @@
 "use client"
 
-import { TrendingUp, TrendingDown, Users, Eye, Heart, Share2 } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { BarChart3, Eye, Heart, Users, Share2, TrendingUp, CalendarDays } from "lucide-react"
+import { Card, CardContent } from "@/components/ui/card"
 import { ConnectPrompt } from "@/components/connect-prompt"
-import { isExtensionContext } from "@/lib/extension-bridge"
-import { mockInsights, weeklyReach, engagementData } from "@/store"
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-} from "recharts"
 
-const COLORS = ["#1877F2", "#42B72A", "#F7B928", "#FA3E3E"]
-
-function MetricCard({ icon, label, value, change, positive }: { icon: React.ReactNode; label: string; value: string; change: string; positive: boolean }) {
-  return (
-    <Card>
-      <CardContent className="p-4">
-        <div className="flex items-center justify-between">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-            {icon}
-          </div>
-          <span className={`flex items-center text-sm ${positive ? "text-success" : "text-destructive"}`}>
-            {positive ? <TrendingUp size={14} className="mr-0.5" /> : <TrendingDown size={14} className="mr-0.5" />}
-            {change}
-          </span>
-        </div>
-        <div className="mt-3">
-          <div className="text-2xl font-bold">{value}</div>
-          <div className="text-xs text-muted-foreground">{label}</div>
-        </div>
-      </CardContent>
-    </Card>
-  )
-}
+const metrics = [
+  { label: "Reach", icon: Eye, detail: "Unique people who see your content" },
+  { label: "Engagement", icon: Heart, detail: "Interactions across your posts" },
+  { label: "Audience growth", icon: Users, detail: "Follower and subscriber changes" },
+  { label: "Published posts", icon: Share2, detail: "Content performance over time" },
+]
 
 export function InsightsPage() {
-  const inExtension = isExtensionContext()
-
-  if (!inExtension) {
-    return (
-      <div>
-        <h1 className="text-2xl font-bold">Insights</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Analytics and performance metrics</p>
-        <ConnectPrompt />
-      </div>
-    )
-  }
-
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Insights</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Analytics and performance metrics</p>
+    <div className="mx-auto max-w-6xl space-y-6">
+      <header className="border-b border-border/70 pb-5">
+        <div className="mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[.2em] text-primary"><BarChart3 size={13}/> Performance workspace</div>
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div><h1 className="text-3xl font-semibold tracking-tight">Analytics</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Understand what reaches your audience, what earns attention and where to focus next.</p></div>
+          <div className="inline-flex items-center gap-2 rounded-xl border bg-card px-3 py-2 text-xs text-muted-foreground"><CalendarDays size={14}/> Reporting period: last 30 days</div>
+        </div>
+      </header>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {metrics.map(({label,icon:Icon,detail}) => <Card key={label}><CardContent className="p-4"><div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><Icon size={17}/></div><div className="mt-4 text-sm font-semibold">{label}</div><div className="mt-1 text-xs leading-5 text-muted-foreground">{detail}</div><div className="mt-3 text-2xl font-semibold tracking-tight text-muted-foreground">—</div><div className="text-[10px] text-muted-foreground">Awaiting channel data</div></CardContent></Card>)}
       </div>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <MetricCard icon={<Eye size={18} />} label="Page Reach" value={(mockInsights.reach / 1000).toFixed(1) + "K"} change="+18.2%" positive />
-        <MetricCard icon={<Heart size={18} />} label="Engagement" value={(mockInsights.engagement / 1000).toFixed(1) + "K"} change="+12.4%" positive />
-        <MetricCard icon={<Users size={18} />} label="Followers" value={(mockInsights.followers / 1000).toFixed(1) + "K"} change="+5.2%" positive />
-        <MetricCard icon={<Share2 size={18} />} label="Posts" value={mockInsights.postsCount.toString()} change="-3.1%" positive={false} />
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Weekly Reach</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="h-[280px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={weeklyReach}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis dataKey="name" tick={{ fontSize: 12 }} stroke="hsl(var(--muted-foreground))" />
-                  <YAxis tick={{ fontSize: 12 }} stroke="hsl(var(--muted-foreground))" />
-                  <Tooltip
-                    contentStyle={{
-                      background: "hsl(var(--card))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: "8px",
-                      fontSize: "12px",
-                    }}
-                  />
-                  <Bar dataKey="value" fill="#1877F2" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Engagement Breakdown</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="h-[280px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie data={engagementData} cx="50%" cy="50%" innerRadius={60} outerRadius={100} dataKey="value" label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}>
-                    {engagementData.map((_, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    contentStyle={{
-                      background: "hsl(var(--card))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: "8px",
-                      fontSize: "12px",
-                    }}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      <ConnectPrompt/>
+      <div className="flex items-start gap-2 rounded-xl border border-primary/15 bg-primary/[.04] p-4 text-xs leading-5 text-muted-foreground"><TrendingUp size={15} className="mt-0.5 shrink-0 text-primary"/> Analytics will populate from authorised platform data. This view intentionally avoids fabricated reach, engagement, follower or growth figures.</div>
     </div>
   )
 }
