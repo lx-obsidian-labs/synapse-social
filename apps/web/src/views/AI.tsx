@@ -90,7 +90,7 @@ export function AIPage() {
         </div>
       </header>
 
-      <div className="grid min-h-0 flex-1 xl:grid-cols-[minmax(0,1fr)_292px]">
+      <div className="grid min-h-0 flex-1 xl:grid-cols-1">
         <section className="flex min-h-[620px] min-w-0 flex-col border-r border-white/[.06] xl:min-h-0">
           <div className="flex items-center justify-between border-b border-white/[.05] px-5 py-3 lg:px-7">
             <div className="flex items-center gap-3">
@@ -144,7 +144,7 @@ export function AIPage() {
           </form>
         </section>
 
-        <aside className="hidden min-h-0 flex-col bg-[#0B0E16] xl:flex">
+        <aside className="hidden">
           <div className="border-b border-white/[.06] px-5 py-4">
             <div className="flex items-center justify-between">
               <div className="text-[10px] font-semibold uppercase tracking-[.18em] text-slate-400">Workspace signals</div>
