@@ -17,11 +17,11 @@ import { useAppStore, type PageId } from "@/store"
 import { Bell, ChevronDown, Command } from "lucide-react"
 
 const pages: Record<PageId, React.ReactNode> = {
-  home: <HomePage />, create: <CreatePage />, inbox: <InboxPage />, insights: <InsightsPage />,
+  home: <AIPage />, create: <CreatePage />, inbox: <InboxPage />, insights: <InsightsPage />,
   ai: <AIPage />, settings: <SettingsPage />, network: <NetworkPage />, workflows: <WorkflowsPage />, agents: <AgentsPage />,
 }
 const titles: Record<PageId, string> = {
-  home: "Overview", create: "Content Studio", inbox: "Audience inbox", insights: "Analytics",
+  home: "Chat", create: "Content Studio", inbox: "Audience inbox", insights: "Analytics",
   ai: "AI Assistant", settings: "Settings", network: "Channels", workflows: "Campaigns", agents: "AI Agents",
 }
 
