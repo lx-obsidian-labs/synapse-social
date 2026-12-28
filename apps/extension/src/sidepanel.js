@@ -4118,7 +4118,7 @@ function initTheme() {
 
 $('theme-toggle').addEventListener('click', () => {
   const isLight = document.body.classList.toggle('light')
-  $('theme-toggle').textContent = isLight ? '🌙' : '☀️'
+  updateThemeToggleIcon(isLight)
   localStorage.setItem('synapse-theme', isLight ? 'light' : 'dark')
 })
 
