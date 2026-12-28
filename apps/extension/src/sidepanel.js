@@ -2481,9 +2481,7 @@ document.querySelectorAll('#set-theme .opt-btn').forEach((b) => {
     document.querySelectorAll('#set-theme .opt-btn').forEach((x) => x.classList.remove('active'))
     b.classList.add('active')
     const isLight = b.dataset.value === 'light'
-    document.body.classList.toggle('light', isLight)
-    localStorage.setItem('synapse-theme', isLight ? 'light' : 'dark')
-    updateThemeToggleIcon(isLight)
+    setTheme(isLight)
   })
 })
 
