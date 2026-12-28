@@ -178,3 +178,7 @@ button.tool-btn[data-tool],button.tool-btn[data-browser]{display:inline-flex;ali
 .update-notice{background:var(--primary-light);border-color:rgba(46,107,255,.2)}.update-notice a,.update-card a{color:var(--primary)}
 @media(max-width:480px){.minimal-top{padding:10px 14px}.minimal-shell>.tabs{padding:8px 10px!important}.minimal-shell>.tabs .tab{min-width:0!important;flex:1 1 0!important;padding:9px 7px!important}.minimal-shell>.tabs .tab .syn-tab-label{font-size:10px}.minimal-intro{padding-top:22px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+.minimal-top .theme-btn{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--border)!important;border-radius:10px;background:var(--surface)!important;color:var(--text-secondary);font-size:0;transition:all .18s ease}
+.minimal-top .theme-btn svg{width:16px;height:16px;stroke:currentColor}
+.minimal-top .theme-btn:hover{border-color:var(--primary)!important;background:var(--primary-light)!important;color:var(--primary)}
