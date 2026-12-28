@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Sparkles, Copy, Save, Clock3, Hash, RefreshCw, CheckCircle2, AlertCircle, Send, Instagram, Linkedin, Facebook, Video, WandSparkles, ArrowUpRight, Eye } from "lucide-react"
+import { Sparkles, Copy, Save, Clock3, Hash, RefreshCw, CheckCircle2, AlertCircle, Send, Instagram, Linkedin, Facebook, Video, Sparkles, ArrowUpRight, Eye } from "lucide-react"
 import { templates, useAppStore } from "@/store"
 
 const platforms = [
@@ -66,7 +66,7 @@ export function CreatePage() {
     <div className="mx-auto max-w-[1320px] space-y-6 text-slate-100">
       <header className="flex flex-wrap items-end justify-between gap-3 border-b border-white/[.07] pb-5">
         <div>
-          <div className="mb-2 flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[.2em] text-blue-300"><WandSparkles size={12}/> Creative workspace <span className="text-slate-700">/</span> AI-assisted</div>
+          <div className="mb-2 flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[.2em] text-blue-300"><Sparkles size={12}/> Creative workspace <span className="text-slate-700">/</span> AI-assisted</div>
           <h1 className="text-2xl font-semibold tracking-tight text-white">Content Studio</h1>
           <p className="mt-1 text-xs leading-5 text-slate-400">Create a strong idea once. Shape it for the platform and audience you want to reach.</p>
         </div>
