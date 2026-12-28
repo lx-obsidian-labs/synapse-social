@@ -194,5 +194,5 @@ button.tool-btn[data-tool],button.tool-btn[data-browser]{display:inline-flex;ali
 .minimal-shell button:not(.tab):not(.new-chat):focus-visible { outline-color:var(--primary)!important; }
 @media (prefers-reduced-motion:reduce) { .hub-section,.minimal-shell button { transition:none!important; } }
 
-/* Explicit theme surface fallback: keep the document canvas in sync with the active palette. */
-body.light { background-color:#F4F6FA!important; color:#172033!important; }
+/* Explicit theme surface fallback: override the earlier !important background shorthand in the base stylesheet. */
+body.light { background:#F4F6FA!important; background-image:none!important; color:#172033!important; }
