@@ -87,3 +87,7 @@ These commands are defined in the root manifest. A command being present does no
 ## Maintainer
 
 **LX Obsidian Labs** · [GitHub](https://github.com/lx-obsidian-labs) · [Website](https://www.lxobsidianportal.co.za) · [Contact](mailto:nathan@lxobsidianportal.co.za)
+
+## License
+
+Licensed under the [MIT License](LICENSE).
